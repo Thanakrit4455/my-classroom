@@ -39,10 +39,10 @@
       touch-action: manipulation;
     }
     @media (pointer: coarse) {
-      button, select, input[type="date"], input[type="month"], input[type="text"], input[type="number"] {
+      button, select, input[type="date"], input[type="month"], input[type="time"], input[type="text"], input[type="number"] {
         min-height: 42px;
       }
-      input[type="text"], input[type="number"], select {
+      input[type="text"], input[type="number"], input[type="time"], select {
         font-size: 16px !important;
       }
     }
@@ -111,7 +111,7 @@
       <div class="space-y-1.5">
         <h2 id="exit-wall-title" class="text-xl font-bold text-slate-900">เช็กชื่อเรียบร้อยแล้ว! สามารถปิดหน้าจอได้</h2>
         <p id="exit-wall-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          ระบบบันทึกการเข้าเรียนของคุณเรียบร้อยแล้ว และล็อกการเข้าถึงหน้าเว็บหลักเพื่อความปลอดภัย
+          ระบบบันทึกข้อมูลเรียบร้อยแล้ว และล็อกการเข้าถึงหน้าเว็บหลักเพื่อความปลอดภัย
         </p>
       </div>
 
@@ -134,16 +134,16 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- DEDICATED STUDENT QR CHECK-IN PORTAL (ONLY WHEN SCANNED)  -->
+  <!-- DEDICATED STUDENT QR PORTAL (CLASSROOM & FLAGPOLE)        -->
   <!-- ========================================================= -->
   <div id="student-qr-portal" class="hidden min-h-screen w-full bg-gradient-to-b from-red-50 via-white to-slate-100 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden fade-in">
       <!-- Header -->
-      <div class="bg-red-600 text-white px-6 py-5 text-center space-y-1">
+      <div id="sqp-header-banner" class="bg-red-600 text-white px-6 py-5 text-center space-y-1">
         <div class="w-12 h-12 rounded-2xl bg-white/15 mx-auto flex items-center justify-center mb-2">
-          <i class="fa-solid fa-clipboard-check text-2xl"></i>
+          <i id="sqp-header-icon" class="fa-solid fa-clipboard-check text-2xl"></i>
         </div>
-        <h1 class="text-lg font-bold tracking-tight">ระบบเช็กชื่อเข้าเรียน (QR Check-In)</h1>
+        <h1 id="sqp-header-title" class="text-lg font-bold tracking-tight">ระบบเช็กชื่อเข้าเรียน (QR Check-In)</h1>
         <p id="sqp-teacher-label" class="text-xs text-red-100">คุณครูภัสอร สมการ</p>
         <div class="pt-1 flex items-center justify-center gap-2 flex-wrap">
           <span id="sqp-cloud-badge" class="inline-block rounded-full bg-white/15 text-[10px] font-semibold px-2.5 py-0.5">กำลังเชื่อมต่อ...</span>
@@ -154,8 +154,12 @@
       <!-- Step 1: Student Selection & Confirm -->
       <div id="sqp-checkin-body" class="p-5 sm:p-6 space-y-4">
         <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-center space-y-1">
-          <span id="sqp-room-badge" class="inline-block rounded-full bg-red-100 text-red-700 font-bold text-xs px-3 py-0.5">ห้องเรียน -</span>
+          <div class="flex items-center justify-center gap-1.5 flex-wrap">
+            <span id="sqp-room-badge" class="inline-block rounded-full bg-red-100 text-red-700 font-bold text-xs px-3 py-0.5">ห้องเรียน -</span>
+            <span id="sqp-mode-badge" class="inline-block rounded-full bg-amber-100 text-amber-800 font-bold text-xs px-3 py-0.5">เช็กชื่อเข้าเรียน</span>
+          </div>
           <p id="sqp-date-text" class="text-xs font-semibold text-slate-700">กำลังโหลดวันที่...</p>
+          <p id="sqp-flagpole-cutoff-note" class="hidden text-[11px] font-semibold text-amber-800"></p>
         </div>
 
         <!-- Search Box -->
@@ -189,7 +193,7 @@
             class="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm py-3 px-4 shadow-md transition flex items-center justify-center gap-2"
           >
             <i class="fa-solid fa-circle-check"></i>
-            <span>ยืนยันว่ามาเข้าเรียน</span>
+            <span id="sqp-submit-btn-text">ยืนยันการเช็กชื่อ</span>
           </button>
         </div>
       </div>
@@ -223,7 +227,7 @@
           </button>
         </div>
 
-        <!-- Navigation Menu (9 หมวดหมู่) -->
+        <!-- Navigation Menu -->
         <nav class="p-3 space-y-1 max-h-[calc(100vh-140px)] overflow-y-auto">
           <p class="px-3 py-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">เมนูหลัก</p>
           <button type="button" id="nav-home" onclick="switchView('home')" class="nav-btn nav-item-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
@@ -233,6 +237,10 @@
           <button type="button" id="nav-rooms" onclick="switchView('rooms')" class="nav-btn nav-item-inactive w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
             <i class="fa-solid fa-school w-4 text-center"></i>
             <span>🏫 ห้องเรียน</span>
+          </button>
+          <button type="button" id="nav-flagpole" onclick="switchView('flagpole')" class="nav-btn nav-item-inactive w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <i class="fa-solid fa-flag w-4 text-center"></i>
+            <span>🚩 หน้าเสาธง</span>
           </button>
           <button type="button" id="nav-attendance" onclick="switchView('attendance')" class="nav-btn nav-item-inactive w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
             <i class="fa-solid fa-clipboard-user w-4 text-center"></i>
@@ -417,7 +425,10 @@
 
               <div id="home-room-bars" class="space-y-2.5 py-1"></div>
 
-              <div class="flex justify-end gap-2 pt-1">
+              <div class="flex justify-end gap-2 pt-1 flex-wrap">
+                <button type="button" onclick="switchView('flagpole')" class="rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold px-3.5 py-2 transition">
+                  <i class="fa-solid fa-flag mr-1 text-amber-600"></i>เช็กชื่อหน้าเสาธง
+                </button>
                 <button type="button" onclick="switchView('qrcode')" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 transition">
                   <i class="fa-solid fa-qrcode mr-1 text-red-600"></i>สร้าง QR เช็กชื่อ
                 </button>
@@ -428,7 +439,7 @@
             </div>
           </div>
 
-          <!-- Row 3: 9 Feature Cards + Schedule Preview -->
+          <!-- Row 3: Feature Cards + Schedule Preview -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-8 rounded-2xl bg-white border border-slate-200/70 p-5 shadow-2xs space-y-4">
               <div class="flex items-center justify-between">
@@ -441,6 +452,11 @@
                   <span class="text-xl block mb-1">🏫</span>
                   <span class="text-xs sm:text-sm font-bold text-slate-900 block">ห้องเรียน</span>
                   <span class="text-[11px] text-slate-500">สร้างห้องและเพิ่มนักเรียน</span>
+                </button>
+                <button type="button" onclick="switchView('flagpole')" class="rounded-2xl border border-slate-200/80 hover:border-red-300 hover:bg-red-50/40 p-3.5 text-left transition">
+                  <span class="text-xl block mb-1">🚩</span>
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 block">หน้าเสาธง</span>
+                  <span class="text-[11px] text-slate-500">เช็กตรงเวลา / สาย แยกต่างหาก</span>
                 </button>
                 <button type="button" onclick="switchView('attendance')" class="rounded-2xl border border-slate-200/80 hover:border-red-300 hover:bg-red-50/40 p-3.5 text-left transition">
                   <span class="text-xl block mb-1">📋</span>
@@ -587,7 +603,131 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- MODULE 2: 📋 เช็กชื่อ                                    -->
+        <!-- MODULE 1B: 🚩 เช็กชื่อหน้าเสาธง (ตรงเวลา / สาย) แยกต่างหาก  -->
+        <!-- ======================================================= -->
+        <section id="view-flagpole" class="hidden fade-in space-y-5 no-print">
+          <div class="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="switchView('home')" class="rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 px-3.5 py-2 text-xs font-bold text-red-700 shrink-0">
+                  &larr; Dashboard
+                </button>
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900">🚩 เช็กชื่อหน้าเสาธง (ตรงเวลา / สาย)</h2>
+                  <p class="text-xs text-slate-500">เช็กชื่อเข้าแถวหน้าเสาธงแยกต่างหากจากการเช็กชื่อเข้าเรียน เพื่อดูว่าใครมาตรงเวลาหรือมาสาย</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="fp-room-select" onchange="renderFlagpoleView(); generateFlagpoleQRCode();" class="room-select rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800"></select>
+                <input type="date" id="fp-date-input" onchange="renderFlagpoleView(); generateFlagpoleQRCode();" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800" />
+                <select id="fp-filter-select" onchange="renderFlagpoleView()" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800">
+                  <option value="ALL">แสดงทุกคน</option>
+                  <option value="ON_TIME">เฉพาะ ตรงเวลา</option>
+                  <option value="LATE">เฉพาะ มาสาย</option>
+                  <option value="UNCHECKED">เฉพาะ ยังไม่เช็ก</option>
+                </select>
+                <button type="button" onclick="markAllFlagpoleOnTime()" class="rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700">
+                  <i class="fa-solid fa-check-double mr-1"></i>ตรงเวลาทั้งหมด
+                </button>
+                <button type="button" onclick="resetFlagpoleForDay()" class="rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-2 text-xs font-bold text-amber-900">
+                  <i class="fa-solid fa-rotate-left mr-1"></i>รีเซ็ตหน้าเสาธงวันนี้
+                </button>
+              </div>
+            </div>
+
+            <!-- Summary Counters for Flagpole -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center">
+                <span class="text-xs text-emerald-700 font-medium block">มาตรงเวลา</span>
+                <span id="fp-count-ontime" class="text-xl font-bold text-emerald-800">0</span>
+              </div>
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-center">
+                <span class="text-xs text-amber-700 font-medium block">มาสายหน้าเสาธง</span>
+                <span id="fp-count-late" class="text-xl font-bold text-amber-800">0</span>
+              </div>
+              <div class="rounded-xl bg-slate-100 border border-slate-200 p-3 text-center">
+                <span class="text-xs text-slate-600 font-medium block">ยังไม่เช็ก</span>
+                <span id="fp-count-unchecked" class="text-xl font-bold text-slate-800">0</span>
+              </div>
+            </div>
+
+            <!-- Flagpole QR & Cutoff Settings Box -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+              <div class="lg:col-span-5 flex flex-col items-center text-center bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+                <span class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                  QR Code หน้าเสาธง (อายุ 30 นาที • แยกจากเช็กชื่อเข้าเรียน)
+                </span>
+                <div id="fp-qrcode-canvas-box" class="p-3 bg-white rounded-2xl border border-slate-100 flex flex-col items-center justify-center min-h-[196px]"></div>
+                <p id="fp-qr-caption" class="text-xs font-bold text-slate-900">QR หน้าเสาธง ห้อง ม.1/1</p>
+                <p id="fp-qr-countdown" class="text-xs font-bold text-rose-700">--:--</p>
+                <p id="fp-qr-token" class="text-[10px] font-mono text-slate-400">รหัสรอบ: -</p>
+                <div class="w-full flex gap-2 pt-1">
+                  <button type="button" onclick="regenerateFlagpoleQRCode()" class="flex-1 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-2 text-xs font-bold text-amber-950 transition">
+                    <i class="fa-solid fa-rotate mr-1"></i>สร้าง QR รอบใหม่
+                  </button>
+                  <button type="button" onclick="copyFlagpoleQrLink()" class="rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 transition" title="คัดลอกลิงก์หน้าเสาธง">
+                    <i class="fa-solid fa-copy"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                  <h3 class="text-sm font-bold text-slate-900">⚙️ ตั้งค่าเกณฑ์เวลาสายหน้าเสาธง (สำหรับสแกน QR)</h3>
+                  <div class="flex flex-wrap items-center gap-3 bg-white rounded-xl border border-slate-200 p-3 text-xs">
+                    <label for="fp-cutoff-time" class="font-semibold text-slate-700">หากสแกน QR หลังเวลา:</label>
+                    <input type="time" id="fp-cutoff-time" onchange="saveFlagpoleCutoffTime(this.value)" class="rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 font-bold text-slate-900" />
+                    <span class="text-slate-500">ระบบจะบันทึกเป็น <strong>"สาย"</strong> อัตโนมัติ (ก่อนเวลานี้บันทึกเป็น <strong>"ตรงเวลา"</strong>)</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 leading-relaxed">
+                    • หน้านี้ใช้สำหรับบันทึกการเข้าแถวหน้าเสาธงโดยเฉพาะ ไม่ปะปนกับสถานะ มา/ขาด/ลา/สาย ของการเช็กชื่อเข้าเรียนในคาบปกติ<br/>
+                    • เมื่อกด <strong>สร้าง QR รอบใหม่</strong> ลิงก์หน้าเสาธงรอบเดิมจะหมดอายุทันที และเครื่องเดิมที่เคยสแกนรอบเก่าจะกลับมาสแกนรอบใหม่ได้
+                  </p>
+                </div>
+
+                <div class="flex justify-end">
+                  <button type="button" onclick="previewStudentFlagpolePortal()" class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 shadow-xs transition">
+                    <i class="fa-solid fa-mobile-screen-button mr-1"></i>ทดลองเปิดหน้าสแกน QR หน้าเสาธง
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flagpole Student Roster List -->
+            <div id="fp-student-list" class="space-y-2.5"></div>
+
+            <!-- Flagpole History Table -->
+            <div class="pt-6 border-t border-slate-200 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">🕒 ประวัติการเช็กชื่อหน้าเสาธงย้อนหลัง</h3>
+                  <p class="text-xs text-slate-500">แสดงวัน วันที่ เดือน ปี พ.ศ. เวลาที่เช็ก สถานะตรงเวลา/สาย และเหตุผล</p>
+                </div>
+                <input type="month" id="fp-history-month" onchange="renderFlagpoleHistoryDetail()" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800" />
+              </div>
+
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-amber-50 text-amber-950 border-b border-amber-200">
+                      <th class="py-2.5 px-3 font-semibold">วัน / วันที่ / เดือน / ปี พ.ศ.</th>
+                      <th class="py-2.5 px-3 font-semibold">เวลาที่เช็ก</th>
+                      <th class="py-2.5 px-3 font-semibold">เลขที่ / ชื่อ - นามสกุล</th>
+                      <th class="py-2.5 px-3 font-semibold text-center">สถานะหน้าเสาธง</th>
+                      <th class="py-2.5 px-3 font-semibold">เหตุผล</th>
+                      <th class="py-2.5 px-3 font-semibold text-center">ลบ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fp-history-detail-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- MODULE 2: 📋 เช็กชื่อเข้าเรียน                           -->
         <!-- ======================================================= -->
         <section id="view-attendance" class="hidden fade-in space-y-5 no-print">
           <div class="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
@@ -1273,6 +1413,13 @@
       }) + ' น.';
     }
 
+    function getCurrentHHMM() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
     function formatThaiFullDateInfo(dateStr) {
       if (!dateStr) return { fullText: '-', dayName: '-', day: '-', monthName: '-', thaiYear: '-' };
       const parts = dateStr.split('-').map(Number);
@@ -1307,6 +1454,18 @@
       };
     }
 
+    function normalizeFlagpoleEntry(entry) {
+      if (!entry) return null;
+      if (typeof entry === 'string') {
+        return { status: entry, time: '08:00:00 น.', reason: '' };
+      }
+      return {
+        status: entry.status || 'ตรงเวลา',
+        time: entry.time || '08:00:00 น.',
+        reason: entry.reason || ''
+      };
+    }
+
     function createDefaultState() {
       const today = getTodayDateStr();
       return {
@@ -1315,6 +1474,15 @@
         rooms: [...DEFAULT_ROOMS],
         rostersByRoom: JSON.parse(JSON.stringify(DEFAULT_ROSTERS)),
         qrSessions: {},
+        flagpoleQrSessions: {},
+        flagpoleCutoffTime: '08:00',
+        flagpoleRecords: {
+          [`${today}__ม.1/1`]: {
+            '10066': { status: 'ตรงเวลา', time: '07:52:10 น.', reason: '' },
+            '10067': { status: 'ตรงเวลา', time: '07:55:04 น.', reason: '' },
+            '10068': { status: 'สาย', time: '08:06:18 น.', reason: 'รถติดหน้าโรงเรียน' }
+          }
+        },
         attendanceRecords: {
           [`${today}__ม.1/1`]: {
             '10066': { status: 'มา', time: '08:15:10 น.', reason: '' },
@@ -1351,14 +1519,17 @@
     let isApplyingRemoteSnapshot = false;
     let isStudentPortalActive = false;
     let qrCountdownInterval = null;
+    let fpCountdownInterval = null;
     let studentExpiryWatchInterval = null;
 
     let studentPortalCtx = {
+      portalType: 'class', // 'class' | 'flagpole'
       room: '',
       date: '',
       sync: '',
       qrId: '',
       exp: 0,
+      cutoff: '08:00',
       roster: [],
       selectedStudent: null,
       isPreview: false
@@ -1386,8 +1557,9 @@
       updateHeroStats();
       if (!document.getElementById('view-home').classList.contains('hidden')) renderHomeStats();
       if (!document.getElementById('view-rooms').classList.contains('hidden')) renderRoomsView();
+      if (!document.getElementById('view-flagpole').classList.contains('hidden')) { window.renderFlagpoleView(); window.generateFlagpoleQRCode(); }
       if (!document.getElementById('view-attendance').classList.contains('hidden')) window.renderAttendanceView();
-      if (!document.getElementById('view-qrcode').classList.contains('hidden')) window.renderQrLiveFeed();
+      if (!document.getElementById('view-qrcode').classList.contains('hidden')) { window.generateRoomQRCode(); window.renderQrLiveFeed(); }
       if (!document.getElementById('view-gamification').classList.contains('hidden')) window.renderGamificationView();
       if (!document.getElementById('view-dashboard').classList.contains('hidden')) renderDashboardView();
       if (!document.getElementById('view-mood').classList.contains('hidden')) renderMoodLogs();
@@ -1415,12 +1587,24 @@
               if (remote && Array.isArray(remote.rooms)) {
                 const keepCode = appState.syncCode;
                 isApplyingRemoteSnapshot = true;
-                appState = { qrSessions: {}, ...remote, syncCode: keepCode };
+                appState = {
+                  qrSessions: {},
+                  flagpoleQrSessions: {},
+                  flagpoleCutoffTime: '08:00',
+                  flagpoleRecords: {},
+                  ...remote,
+                  syncCode: keepCode
+                };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
 
                 if (isStudentPortalActive) {
-                  if (isQrExpiredOrReplaced(studentPortalCtx.room, studentPortalCtx.date, studentPortalCtx.qrId, studentPortalCtx.exp)) {
-                    showQrExpiredLockScreen(studentPortalCtx.room, studentPortalCtx.date);
+                  const isFp = studentPortalCtx.portalType === 'flagpole';
+                  const expired = isFp
+                    ? isFlagpoleQrExpiredOrReplaced(studentPortalCtx.room, studentPortalCtx.date, studentPortalCtx.qrId, studentPortalCtx.exp)
+                    : isQrExpiredOrReplaced(studentPortalCtx.room, studentPortalCtx.date, studentPortalCtx.qrId, studentPortalCtx.exp);
+
+                  if (expired) {
+                    showQrExpiredLockScreen(studentPortalCtx.room, studentPortalCtx.date, isFp ? 'หน้าเสาธง' : 'เช็กชื่อเข้าเรียน');
                   } else {
                     if (appState.rostersByRoom && appState.rostersByRoom[studentPortalCtx.room]) {
                       studentPortalCtx.roster = appState.rostersByRoom[studentPortalCtx.room];
@@ -1472,7 +1656,14 @@
           const remote = JSON.parse(snap.data().stateJson);
           if (remote && Array.isArray(remote.rooms)) {
             const keepCode = appState.syncCode;
-            appState = { qrSessions: {}, ...remote, syncCode: keepCode };
+            appState = {
+              qrSessions: {},
+              flagpoleQrSessions: {},
+              flagpoleCutoffTime: '08:00',
+              flagpoleRecords: {},
+              ...remote,
+              syncCode: keepCode
+            };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             if (!isStudentPortalActive) {
               refreshActiveTeacherView();
@@ -1495,6 +1686,9 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.rooms)) {
             if (!parsed.qrSessions) parsed.qrSessions = {};
+            if (!parsed.flagpoleQrSessions) parsed.flagpoleQrSessions = {};
+            if (!parsed.flagpoleCutoffTime) parsed.flagpoleCutoffTime = '08:00';
+            if (!parsed.flagpoleRecords) parsed.flagpoleRecords = {};
             return parsed;
           }
         }
@@ -1525,8 +1719,10 @@
       const urlParams = new URLSearchParams(window.location.search);
       const modeParam = urlParams.get('mode');
 
-      if (modeParam === 'student_checkin') {
-        initStudentQrPortal(urlParams);
+      if (modeParam === 'student_checkin' || modeParam === 'student_flagpole') {
+        initStudentQrPortal(urlParams, {
+          portalType: modeParam === 'student_flagpole' ? 'flagpole' : 'class'
+        });
         return;
       }
 
@@ -1538,6 +1734,9 @@
         headerDateEl.textContent = formatThaiFullDateInfo(today).fullText;
       }
 
+      document.getElementById('fp-date-input').value = today;
+      document.getElementById('fp-history-month').value = monthStr;
+      document.getElementById('fp-cutoff-time').value = appState.flagpoleCutoffTime || '08:00';
       document.getElementById('att-date-input').value = today;
       document.getElementById('att-history-month').value = monthStr;
       document.getElementById('qr-date-input').value = today;
@@ -1552,7 +1751,7 @@
     });
 
     // =========================================================
-    // DEDICATED STUDENT QR CHECK-IN PORTAL (30-MIN TTL + LOCK)
+    // DEDICATED STUDENT QR PORTAL (CLASS & FLAGPOLE)
     // =========================================================
     function destroyTeacherShellCompletely() {
       const shell = document.getElementById('teacher-app-shell');
@@ -1562,13 +1761,13 @@
       document.body.classList.add('student-screen-locked');
     }
 
-    function getQrTokenLockKey(syncCode, dateStr, room, qrToken) {
-      return `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}__${qrToken}`;
+    function getQrTokenLockKey(syncCode, dateStr, room, qrToken, scope = 'class') {
+      return `${DEVICE_LOCK_PREFIX}${scope}__${syncCode}__${dateStr}__${room}__${qrToken}`;
     }
 
-    function readDeviceQrLock(syncCode, dateStr, room, qrToken) {
+    function readDeviceQrLock(syncCode, dateStr, room, qrToken, scope = 'class') {
       if (!qrToken) return null;
-      const lockKey = getQrTokenLockKey(syncCode, dateStr, room, qrToken);
+      const lockKey = getQrTokenLockKey(syncCode, dateStr, room, qrToken, scope);
       const raw = localStorage.getItem(lockKey) || sessionStorage.getItem(lockKey);
       if (!raw) return null;
       try {
@@ -1578,9 +1777,9 @@
       }
     }
 
-    function writeDeviceQrLock(syncCode, dateStr, room, qrToken, payload) {
+    function writeDeviceQrLock(syncCode, dateStr, room, qrToken, payload, scope = 'class') {
       if (!qrToken) return;
-      const lockKey = getQrTokenLockKey(syncCode, dateStr, room, qrToken);
+      const lockKey = getQrTokenLockKey(syncCode, dateStr, room, qrToken, scope);
       const json = JSON.stringify(payload);
       try { localStorage.setItem(lockKey, json); } catch (_) {}
       try { sessionStorage.setItem(lockKey, json); } catch (_) {}
@@ -1593,6 +1792,20 @@
 
       const sessionKey = `${dateStr}__${room}`;
       const activeSession = appState.qrSessions && appState.qrSessions[sessionKey];
+      if (activeSession) {
+        if (now > Number(activeSession.expiresAt || 0)) return true;
+        if (qrToken && activeSession.token !== qrToken) return true;
+      }
+      return false;
+    }
+
+    function isFlagpoleQrExpiredOrReplaced(room, dateStr, qrToken, expParam) {
+      const now = Date.now();
+      const expNum = Number(expParam || 0);
+      if (expNum > 0 && now > expNum) return true;
+
+      const sessionKey = `${dateStr}__${room}`;
+      const activeSession = appState.flagpoleQrSessions && appState.flagpoleQrSessions[sessionKey];
       if (activeSession) {
         if (now > Number(activeSession.expiresAt || 0)) return true;
         if (qrToken && activeSession.token !== qrToken) return true;
@@ -1615,6 +1828,8 @@
     async function initStudentQrPortal(urlParams, overrideOpts = null) {
       isStudentPortalActive = true;
       const isPreview = Boolean(overrideOpts?.isPreview);
+      const portalType = overrideOpts?.portalType || 'class';
+      const isFlagpole = portalType === 'flagpole';
 
       if (!isPreview) {
         destroyTeacherShellCompletely();
@@ -1631,6 +1846,7 @@
       const syncCode = overrideOpts?.sync || urlParams.get('sync') || appState.syncCode || DEFAULT_SYNC_CODE;
       const qrId = overrideOpts?.qrId || urlParams.get('qrid') || '';
       const exp = Number(overrideOpts?.exp || urlParams.get('exp') || 0);
+      const cutoff = overrideOpts?.cutoff || urlParams.get('cutoff') || appState.flagpoleCutoffTime || '08:00';
 
       appState.syncCode = syncCode;
 
@@ -1639,25 +1855,58 @@
         : (DEFAULT_ROSTERS[room] || []);
 
       studentPortalCtx = {
+        portalType,
         room,
         date: dateStr,
         sync: syncCode,
         qrId,
         exp,
+        cutoff,
         roster: initialRoster,
         selectedStudent: null,
         isPreview
       };
 
+      const headerBanner = document.getElementById('sqp-header-banner');
+      const headerIcon = document.getElementById('sqp-header-icon');
+      const headerTitle = document.getElementById('sqp-header-title');
+      const modeBadge = document.getElementById('sqp-mode-badge');
+      const cutoffNote = document.getElementById('sqp-flagpole-cutoff-note');
+      const submitBtnText = document.getElementById('sqp-submit-btn-text');
+
+      if (isFlagpole) {
+        headerBanner.className = 'bg-amber-600 text-white px-6 py-5 text-center space-y-1';
+        headerIcon.className = 'fa-solid fa-flag text-2xl';
+        headerTitle.textContent = 'เช็กชื่อหน้าเสาธง (QR Flagpole)';
+        modeBadge.textContent = 'หน้าเสาธง • ตรงเวลา / สาย';
+        cutoffNote.classList.remove('hidden');
+        cutoffNote.textContent = `เกณฑ์เวลาสายหน้าเสาธง: หลังเวลา ${cutoff} น. = สาย`;
+        submitBtnText.textContent = 'ยืนยันเช็กชื่อหน้าเสาธง';
+      } else {
+        headerBanner.className = 'bg-red-600 text-white px-6 py-5 text-center space-y-1';
+        headerIcon.className = 'fa-solid fa-clipboard-check text-2xl';
+        headerTitle.textContent = 'ระบบเช็กชื่อเข้าเรียน (QR Check-In)';
+        modeBadge.textContent = 'เช็กชื่อเข้าเรียน';
+        cutoffNote.classList.add('hidden');
+        submitBtnText.textContent = 'ยืนยันว่ามาเข้าเรียน';
+      }
+
       document.getElementById('sqp-room-badge').textContent = `ห้องเรียน ${room}`;
       document.getElementById('sqp-date-text').textContent = formatThaiFullDateInfo(dateStr).fullText;
 
-      if (isQrExpiredOrReplaced(room, dateStr, qrId, exp)) {
-        showQrExpiredLockScreen(room, dateStr);
+      const expired = isFlagpole
+        ? isFlagpoleQrExpiredOrReplaced(room, dateStr, qrId, exp)
+        : isQrExpiredOrReplaced(room, dateStr, qrId, exp);
+
+      if (expired) {
+        showQrExpiredLockScreen(room, dateStr, isFlagpole ? 'หน้าเสาธง' : 'เช็กชื่อเข้าเรียน');
         return;
       }
 
-      const existingLock = !isPreview ? readDeviceQrLock(syncCode, dateStr, room, qrId) : null;
+      const existingLock = !isPreview
+        ? readDeviceQrLock(syncCode, dateStr, room, qrId, isFlagpole ? 'flagpole' : 'class')
+        : null;
+
       if (existingLock) {
         showStudentExitLockScreen(
           existingLock.studentName,
@@ -1665,7 +1914,8 @@
           existingLock.time,
           room,
           dateStr,
-          true
+          true,
+          existingLock.statusText || (isFlagpole ? 'ตรงเวลา' : 'มาเรียน')
         );
         startFirestoreRealtimeListener();
         return;
@@ -1687,9 +1937,13 @@
             timerBadge.textContent = `เหลือ ${mins}:${secs} นาที`;
           }
         }
-        if (isQrExpiredOrReplaced(room, dateStr, qrId, exp)) {
+        const nowExpired = isFlagpole
+          ? isFlagpoleQrExpiredOrReplaced(room, dateStr, qrId, exp)
+          : isQrExpiredOrReplaced(room, dateStr, qrId, exp);
+
+        if (nowExpired) {
           clearInterval(studentExpiryWatchInterval);
-          showQrExpiredLockScreen(room, dateStr);
+          showQrExpiredLockScreen(room, dateStr, isFlagpole ? 'หน้าเสาธง' : 'เช็กชื่อเข้าเรียน');
         }
       }, 1000);
 
@@ -1701,9 +1955,12 @@
       const listEl = document.getElementById('sqp-roster-list');
       if (!listEl) return;
       const query = (document.getElementById('sqp-search-input')?.value || '').trim().toLowerCase();
-      const { room, date, roster, selectedStudent } = studentPortalCtx;
+      const { portalType, room, date, roster, selectedStudent } = studentPortalCtx;
+      const isFlagpole = portalType === 'flagpole';
       const key = `${date}__${room}`;
-      const dayRecord = (appState.attendanceRecords && appState.attendanceRecords[key]) || {};
+      const dayRecord = isFlagpole
+        ? ((appState.flagpoleRecords && appState.flagpoleRecords[key]) || {})
+        : ((appState.attendanceRecords && appState.attendanceRecords[key]) || {});
 
       const filtered = roster.filter(st => {
         if (!query) return true;
@@ -1716,11 +1973,14 @@
       }
 
       listEl.innerHTML = filtered.map(st => {
-        const entry = normalizeAttendanceEntry(dayRecord[st.id]);
-        const alreadyChecked = entry && entry.status === 'มา';
+        const entry = isFlagpole ? normalizeFlagpoleEntry(dayRecord[st.id]) : normalizeAttendanceEntry(dayRecord[st.id]);
+        const alreadyChecked = isFlagpole
+          ? Boolean(entry && (entry.status === 'ตรงเวลา' || entry.status === 'สาย'))
+          : Boolean(entry && entry.status === 'มา');
         const isSelected = selectedStudent && String(selectedStudent.id) === String(st.id);
 
         if (alreadyChecked) {
+          const badgeLabel = isFlagpole ? `เช็กแล้ว (${entry.status})` : 'เช็กชื่อแล้ว';
           return `
             <div class="flex items-center justify-between rounded-2xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-xs opacity-75">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -1728,7 +1988,7 @@
                 <span class="font-semibold text-slate-600 truncate">${escapeHtml(st.name)}</span>
               </div>
               <span class="rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px] px-2.5 py-0.5 shrink-0">
-                <i class="fa-solid fa-check mr-1"></i>เช็กชื่อแล้ว
+                <i class="fa-solid fa-check mr-1"></i>${escapeHtml(badgeLabel)}
               </span>
             </div>
           `;
@@ -1771,10 +2031,15 @@
       const st = studentPortalCtx.selectedStudent;
       if (!st) return;
 
-      const { room, date, sync, qrId, exp, isPreview } = studentPortalCtx;
+      const { portalType, room, date, sync, qrId, exp, cutoff, isPreview } = studentPortalCtx;
+      const isFlagpole = portalType === 'flagpole';
 
-      if (isQrExpiredOrReplaced(room, date, qrId, exp)) {
-        showQrExpiredLockScreen(room, date);
+      const expired = isFlagpole
+        ? isFlagpoleQrExpiredOrReplaced(room, date, qrId, exp)
+        : isQrExpiredOrReplaced(room, date, qrId, exp);
+
+      if (expired) {
+        showQrExpiredLockScreen(room, date, isFlagpole ? 'หน้าเสาธง' : 'เช็กชื่อเข้าเรียน');
         return;
       }
 
@@ -1783,24 +2048,44 @@
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังบันทึกและล็อกหน้าจอ...</span>`;
 
       const nowTime = getCurrentTimeStr();
+      const nowHHMM = getCurrentHHMM();
 
       await window.syncCloudNow(false);
 
-      if (isQrExpiredOrReplaced(room, date, qrId, exp)) {
-        showQrExpiredLockScreen(room, date);
+      const expiredAfterSync = isFlagpole
+        ? isFlagpoleQrExpiredOrReplaced(room, date, qrId, exp)
+        : isQrExpiredOrReplaced(room, date, qrId, exp);
+
+      if (expiredAfterSync) {
+        showQrExpiredLockScreen(room, date, isFlagpole ? 'หน้าเสาธง' : 'เช็กชื่อเข้าเรียน');
         return;
       }
 
       const key = `${date}__${room}`;
-      if (!appState.attendanceRecords[key]) appState.attendanceRecords[key] = {};
-      appState.attendanceRecords[key][st.id] = {
-        status: 'มา',
-        time: nowTime,
-        reason: 'สแกน QR Code เช็กชื่อ'
-      };
+      let statusLabel = 'มาเรียน';
 
-      const xpKey = `${room}__${st.id}`;
-      appState.bonusXP[xpKey] = (appState.bonusXP[xpKey] || 0) + 10;
+      if (isFlagpole) {
+        const effectiveCutoff = appState.flagpoleCutoffTime || cutoff || '08:00';
+        const fpStatus = nowHHMM > effectiveCutoff ? 'สาย' : 'ตรงเวลา';
+        statusLabel = `หน้าเสาธง: ${fpStatus}`;
+        if (!appState.flagpoleRecords) appState.flagpoleRecords = {};
+        if (!appState.flagpoleRecords[key]) appState.flagpoleRecords[key] = {};
+        appState.flagpoleRecords[key][st.id] = {
+          status: fpStatus,
+          time: nowTime,
+          reason: fpStatus === 'สาย' ? `สแกน QR หลังเวลา ${effectiveCutoff} น.` : 'สแกน QR หน้าเสาธง'
+        };
+      } else {
+        statusLabel = 'มาเรียน';
+        if (!appState.attendanceRecords[key]) appState.attendanceRecords[key] = {};
+        appState.attendanceRecords[key][st.id] = {
+          status: 'มา',
+          time: nowTime,
+          reason: 'สแกน QR Code เช็กชื่อ'
+        };
+        const xpKey = `${room}__${st.id}`;
+        appState.bonusXP[xpKey] = (appState.bonusXP[xpKey] || 0) + 10;
+      }
 
       await window.syncCloudNow(true);
 
@@ -1809,11 +2094,12 @@
           studentId: st.id,
           studentNo: st.no,
           studentName: st.name,
-          time: nowTime
-        });
+          time: nowTime,
+          statusText: statusLabel
+        }, isFlagpole ? 'flagpole' : 'class');
       }
 
-      showStudentExitLockScreen(st.name, st.no, nowTime, room, date, false);
+      showStudentExitLockScreen(st.name, st.no, nowTime, room, date, false, statusLabel);
     };
 
     window.forceExitStudentPortal = function () {
@@ -1830,7 +2116,7 @@
       }
     };
 
-    function showQrExpiredLockScreen(room, dateStr) {
+    function showQrExpiredLockScreen(room, dateStr, scopeLabel = 'เช็กชื่อ') {
       if (!studentPortalCtx.isPreview) {
         destroyTeacherShellCompletely();
       }
@@ -1843,11 +2129,12 @@
       if (iconWrap) iconWrap.className = 'w-16 h-16 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-3xl';
       if (iconEl) iconEl.className = 'fa-solid fa-clock';
 
-      document.getElementById('exit-wall-title').textContent = 'QR Code นี้หมดอายุหรือถูกยกเลิกแล้ว';
+      document.getElementById('exit-wall-title').textContent = `QR Code (${scopeLabel}) นี้หมดอายุหรือถูกยกเลิกแล้ว`;
       document.getElementById('exit-wall-desc').textContent =
         'QR Code มีอายุการใช้งาน 30 นาที หรือคุณครูได้สร้าง QR Code รอบใหม่แล้ว กรุณาสแกน QR Code ปัจจุบันจากหน้าจอของคุณครู';
 
       document.getElementById('exit-wall-receipt').innerHTML = `
+        <p><strong>หมวด:</strong> ${escapeHtml(scopeLabel)}</p>
         <p><strong>ห้องเรียน:</strong> ${escapeHtml(room)}</p>
         <p><strong>วันที่:</strong> ${escapeHtml(formatThaiFullDateInfo(dateStr).fullText)}</p>
         <p><strong>สถานะลิงก์:</strong> <span class="text-rose-700 font-bold">หมดเวลา (เกิน 30 นาที) / ถูกแทนที่ด้วยรอบใหม่</span></p>
@@ -1858,7 +2145,7 @@
       } catch (_) {}
     }
 
-    function showStudentExitLockScreen(studentName, studentNo, timeStr, room, dateStr, wasAlreadyLocked) {
+    function showStudentExitLockScreen(studentName, studentNo, timeStr, room, dateStr, wasAlreadyLocked, statusText = 'มาเรียน') {
       if (!studentPortalCtx.isPreview) {
         destroyTeacherShellCompletely();
       }
@@ -1877,11 +2164,11 @@
 
       document.getElementById('exit-wall-desc').textContent = wasAlreadyLocked
         ? 'เครื่องนี้บันทึกการเช็กชื่อในรอบ QR นี้ไว้แล้ว ระบบล็อกการเข้าถึงหน้าเว็บหลักเพื่อป้องกันการกดเช็กให้เพื่อน (หากคุณครูสร้าง QR รอบใหม่ เครื่องนี้จะกลับมาสแกนได้อีกครั้ง)'
-        : 'บันทึกการมาเรียน (+10 XP) เรียบร้อยแล้ว ระบบได้ปิดหน้าเว็บหลักและล็อกหน้าจอเพื่อความปลอดภัย';
+        : 'บันทึกข้อมูลเรียบร้อยแล้ว ระบบได้ปิดหน้าเว็บหลักและล็อกหน้าจอเพื่อความปลอดภัย';
 
       document.getElementById('exit-wall-receipt').innerHTML = `
         <p><strong>นักเรียน:</strong> เลขที่ ${escapeHtml(studentNo)} ${escapeHtml(studentName)}</p>
-        <p><strong>ห้องเรียน:</strong> ${escapeHtml(room)} • <strong>สถานะ:</strong> <span class="text-emerald-700 font-bold">มาเรียน</span></p>
+        <p><strong>ห้องเรียน:</strong> ${escapeHtml(room)} • <strong>สถานะ:</strong> <span class="text-emerald-700 font-bold">${escapeHtml(statusText)}</span></p>
         <p><strong>เวลาบันทึก:</strong> ${escapeHtml(timeStr)} (${escapeHtml(formatThaiFullDateInfo(dateStr).fullText)})</p>
       `;
 
@@ -1906,7 +2193,7 @@
       }
 
       const views = [
-        'view-home', 'view-rooms', 'view-attendance', 'view-qrcode',
+        'view-home', 'view-rooms', 'view-flagpole', 'view-attendance', 'view-qrcode',
         'view-gamification', 'view-dashboard', 'view-mood', 'view-schedule',
         'view-alerts', 'view-reports'
       ];
@@ -1919,6 +2206,7 @@
 
       if (viewName === 'home') renderHomeStats();
       else if (viewName === 'rooms') renderRoomsView();
+      else if (viewName === 'flagpole') { window.renderFlagpoleView(); window.generateFlagpoleQRCode(); }
       else if (viewName === 'attendance') window.renderAttendanceView();
       else if (viewName === 'qrcode') { window.generateRoomQRCode(); window.renderQrLiveFeed(); }
       else if (viewName === 'gamification') window.renderGamificationView();
@@ -2256,6 +2544,7 @@
     window.clearAllAttendanceHistory = function () {
       if (!confirm('ยืนยันการลบประวัติการเช็กชื่อทั้งหมดของทุกห้องและทุกวันใช่หรือไม่? (รายชื่อนักเรียนจะไม่ถูกลบ)')) return;
       appState.attendanceRecords = {};
+      appState.flagpoleRecords = {};
       saveAppState();
       updateHeroStats();
       renderHomeStats();
@@ -2301,7 +2590,13 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed && Array.isArray(parsed.rooms)) {
-            appState = { qrSessions: {}, ...parsed };
+            appState = {
+              qrSessions: {},
+              flagpoleQrSessions: {},
+              flagpoleCutoffTime: '08:00',
+              flagpoleRecords: {},
+              ...parsed
+            };
             saveAppState();
             refreshAllRoomDropdowns();
             renderRoomsView();
@@ -2331,6 +2626,325 @@
       renderRoomsView();
       renderHomeStats();
       showToast('รีเซ็ตค่าทุกอย่างกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
+    };
+
+    // =========================================================
+    // MODULE 1B: FLAGPOLE ATTENDANCE (ON-TIME / LATE + QR)
+    // =========================================================
+    window.saveFlagpoleCutoffTime = function (val) {
+      if (!val) return;
+      appState.flagpoleCutoffTime = val;
+      saveAppState();
+      window.generateFlagpoleQRCode();
+      showToast(`บันทึกเกณฑ์เวลาสายหน้าเสาธงเป็นหลังเวลา ${val} น. แล้ว`);
+    };
+
+    window.renderFlagpoleView = function () {
+      const room = document.getElementById('fp-room-select').value || appState.rooms[0];
+      const dateStr = document.getElementById('fp-date-input').value || getTodayDateStr();
+      const filter = document.getElementById('fp-filter-select').value || 'ALL';
+      const key = `${dateStr}__${room}`;
+      const dayRecord = (appState.flagpoleRecords && appState.flagpoleRecords[key]) || {};
+      const roster = appState.rostersByRoom[room] || [];
+
+      let onTimeCnt = 0, lateCnt = 0, uncheckedCnt = 0;
+      roster.forEach(st => {
+        const entry = normalizeFlagpoleEntry(dayRecord[st.id]);
+        if (!entry) uncheckedCnt++;
+        else if (entry.status === 'ตรงเวลา') onTimeCnt++;
+        else if (entry.status === 'สาย') lateCnt++;
+      });
+
+      document.getElementById('fp-count-ontime').textContent = onTimeCnt;
+      document.getElementById('fp-count-late').textContent = lateCnt;
+      document.getElementById('fp-count-unchecked').textContent = uncheckedCnt;
+
+      const listEl = document.getElementById('fp-student-list');
+      const filteredRoster = roster.filter(st => {
+        const entry = normalizeFlagpoleEntry(dayRecord[st.id]);
+        if (filter === 'ON_TIME') return entry && entry.status === 'ตรงเวลา';
+        if (filter === 'LATE') return entry && entry.status === 'สาย';
+        if (filter === 'UNCHECKED') return !entry;
+        return true;
+      });
+
+      if (!filteredRoster.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-5">ไม่พบรายชื่อนักเรียนตามตัวกรองหน้าเสาธงที่เลือก</p>`;
+      } else {
+        listEl.innerHTML = filteredRoster.map(st => {
+          const entry = normalizeFlagpoleEntry(dayRecord[st.id]);
+          const curStatus = entry ? entry.status : 'ยังไม่เช็ก';
+          const curReason = entry ? entry.reason : '';
+
+          const onTimeCls = curStatus === 'ตรงเวลา'
+            ? 'bg-emerald-600 text-white border-emerald-600'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50';
+          const lateCls = curStatus === 'สาย'
+            ? 'bg-amber-500 text-white border-amber-500'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50';
+
+          return `
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center shrink-0">${st.no}</span>
+                <div class="truncate">
+                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(st.name)}</p>
+                  <p class="text-[11px] text-slate-400">รหัส ${escapeHtml(st.id)} ${entry ? `• เวลา ${escapeHtml(entry.time)}` : '• ยังไม่เช็กหน้าเสาธง'}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value="${escapeAttr(curReason)}"
+                  onchange="setStudentFlagpoleReason('${escapeAttr(room)}', '${escapeAttr(dateStr)}', '${escapeAttr(st.id)}', this.value)"
+                  placeholder="หมายเหตุที่มาสาย..."
+                  class="rounded-lg bg-white border border-slate-300 px-2.5 py-1 text-xs text-slate-700 w-36"
+                />
+                <button type="button" onclick="setStudentFlagpoleStatus('${escapeAttr(room)}', '${escapeAttr(dateStr)}', '${escapeAttr(st.id)}', 'ตรงเวลา')" class="rounded-lg border px-2.5 py-1 text-xs font-bold transition ${onTimeCls}">
+                  ตรงเวลา
+                </button>
+                <button type="button" onclick="setStudentFlagpoleStatus('${escapeAttr(room)}', '${escapeAttr(dateStr)}', '${escapeAttr(st.id)}', 'สาย')" class="rounded-lg border px-2.5 py-1 text-xs font-bold transition ${lateCls}">
+                  สาย
+                </button>
+                ${entry ? `
+                  <button type="button" onclick="deleteStudentFlagpoleRecord('${escapeAttr(room)}', '${escapeAttr(dateStr)}', '${escapeAttr(st.id)}')" class="rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1 text-xs font-semibold text-rose-600" title="ลบรายการหน้าเสาธง">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.renderFlagpoleHistoryDetail();
+    };
+
+    window.setStudentFlagpoleStatus = function (room, dateStr, studentId, status) {
+      if (!appState.flagpoleRecords) appState.flagpoleRecords = {};
+      const key = `${dateStr}__${room}`;
+      if (!appState.flagpoleRecords[key]) appState.flagpoleRecords[key] = {};
+      const prev = normalizeFlagpoleEntry(appState.flagpoleRecords[key][studentId]);
+      appState.flagpoleRecords[key][studentId] = {
+        status,
+        time: getCurrentTimeStr(),
+        reason: prev ? prev.reason : ''
+      };
+      saveAppState();
+      window.renderFlagpoleView();
+    };
+
+    window.setStudentFlagpoleReason = function (room, dateStr, studentId, reason) {
+      if (!appState.flagpoleRecords) appState.flagpoleRecords = {};
+      const key = `${dateStr}__${room}`;
+      if (!appState.flagpoleRecords[key]) appState.flagpoleRecords[key] = {};
+      const prev = normalizeFlagpoleEntry(appState.flagpoleRecords[key][studentId]);
+      appState.flagpoleRecords[key][studentId] = {
+        status: prev ? prev.status : 'สาย',
+        time: prev ? prev.time : getCurrentTimeStr(),
+        reason: reason.trim()
+      };
+      saveAppState();
+      window.renderFlagpoleHistoryDetail();
+    };
+
+    window.deleteStudentFlagpoleRecord = function (room, dateStr, studentId) {
+      const key = `${dateStr}__${room}`;
+      if (appState.flagpoleRecords && appState.flagpoleRecords[key] && appState.flagpoleRecords[key][studentId]) {
+        delete appState.flagpoleRecords[key][studentId];
+        if (!Object.keys(appState.flagpoleRecords[key]).length) {
+          delete appState.flagpoleRecords[key];
+        }
+        saveAppState();
+        window.renderFlagpoleView();
+        showToast('ลบรายการเช็กชื่อหน้าเสาธงเรียบร้อยแล้ว');
+      }
+    };
+
+    window.markAllFlagpoleOnTime = function () {
+      const room = document.getElementById('fp-room-select').value || appState.rooms[0];
+      const dateStr = document.getElementById('fp-date-input').value || getTodayDateStr();
+      const key = `${dateStr}__${room}`;
+      const roster = appState.rostersByRoom[room] || [];
+      const nowTime = getCurrentTimeStr();
+      if (!appState.flagpoleRecords) appState.flagpoleRecords = {};
+      appState.flagpoleRecords[key] = {};
+      roster.forEach(st => {
+        appState.flagpoleRecords[key][st.id] = { status: 'ตรงเวลา', time: nowTime, reason: '' };
+      });
+      saveAppState();
+      window.renderFlagpoleView();
+      showToast(`บันทึก "ตรงเวลาทั้งหมด" หน้าเสาธง ห้อง ${room} เรียบร้อยแล้ว`);
+    };
+
+    window.resetFlagpoleForDay = function () {
+      const room = document.getElementById('fp-room-select').value || appState.rooms[0];
+      const dateStr = document.getElementById('fp-date-input').value || getTodayDateStr();
+      const key = `${dateStr}__${room}`;
+      if (!confirm(`ยืนยันการรีเซ็ตการเช็กชื่อหน้าเสาธงของห้อง ${room} วันที่ ${dateStr} ใช่หรือไม่?`)) return;
+      if (appState.flagpoleRecords) delete appState.flagpoleRecords[key];
+      saveAppState();
+      window.renderFlagpoleView();
+      showToast(`รีเซ็ตการเช็กชื่อหน้าเสาธงห้อง ${room} แล้ว`);
+    };
+
+    window.renderFlagpoleHistoryDetail = function () {
+      const room = document.getElementById('fp-room-select').value || appState.rooms[0];
+      const monthStr = document.getElementById('fp-history-month').value || getCurrentMonthStr();
+      const roster = appState.rostersByRoom[room] || [];
+
+      const keys = Object.keys(appState.flagpoleRecords || {})
+        .filter(k => k.startsWith(monthStr) && k.endsWith(`__${room}`))
+        .sort((a, b) => b.localeCompare(a));
+
+      const rows = [];
+      keys.forEach(k => {
+        const datePart = k.split('__')[0];
+        const thaiInfo = formatThaiFullDateInfo(datePart);
+        const dayMap = appState.flagpoleRecords[k] || {};
+
+        roster.forEach(st => {
+          const entry = normalizeFlagpoleEntry(dayMap[st.id]);
+          if (!entry) return;
+          const badgeCls = entry.status === 'สาย'
+            ? 'bg-amber-50 text-amber-700 border-amber-200'
+            : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+          rows.push(`
+            <tr class="hover:bg-amber-50/30">
+              <td class="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(thaiInfo.fullText)}</td>
+              <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(entry.time)}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-900"><span class="text-amber-700 mr-1">เลขที่ ${st.no}</span>${escapeHtml(st.name)}</td>
+              <td class="py-2.5 px-3 text-center"><span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeCls}">${escapeHtml(entry.status)}</span></td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(entry.reason || '-')}</td>
+              <td class="py-2.5 px-3 text-center">
+                <button type="button" onclick="deleteStudentFlagpoleRecord('${escapeAttr(room)}', '${escapeAttr(datePart)}', '${escapeAttr(st.id)}')" class="rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-1 text-[11px] font-semibold text-rose-600">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </td>
+            </tr>
+          `);
+        });
+      });
+
+      document.getElementById('fp-history-detail-tbody').innerHTML = rows.length
+        ? rows.join('')
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่พบประวัติการเช็กชื่อหน้าเสาธงในเดือนที่เลือก</td></tr>`;
+    };
+
+    function ensureFlagpoleQrSession(room, dateStr, forceNew = false) {
+      if (!appState.flagpoleQrSessions) appState.flagpoleQrSessions = {};
+      const sessionKey = `${dateStr}__${room}`;
+      const now = Date.now();
+      const existing = appState.flagpoleQrSessions[sessionKey];
+
+      if (forceNew || !existing || now >= Number(existing.expiresAt || 0)) {
+        const newToken = 'FP_' + now.toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        appState.flagpoleQrSessions[sessionKey] = {
+          token: newToken,
+          createdAt: now,
+          expiresAt: now + QR_TTL_MS
+        };
+        saveAppState();
+      }
+      return appState.flagpoleQrSessions[sessionKey];
+    }
+
+    function buildStudentFlagpoleUrl(room, dateStr, session) {
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      const syncCode = appState.syncCode || DEFAULT_SYNC_CODE;
+      const cutoff = appState.flagpoleCutoffTime || '08:00';
+      return `${baseUrl}?mode=student_flagpole&sync=${encodeURIComponent(syncCode)}&room=${encodeURIComponent(room)}&date=${encodeURIComponent(dateStr)}&qrid=${encodeURIComponent(session.token)}&exp=${encodeURIComponent(session.expiresAt)}&cutoff=${encodeURIComponent(cutoff)}`;
+    }
+
+    function startFlagpoleQrCountdown(expiresAt) {
+      if (fpCountdownInterval) clearInterval(fpCountdownInterval);
+      const updateLabel = () => {
+        const el = document.getElementById('fp-qr-countdown');
+        if (!el) return;
+        const remMs = Number(expiresAt) - Date.now();
+        if (remMs <= 0) {
+          el.textContent = 'หมดอายุแล้ว (กดสร้างรอบใหม่)';
+          clearInterval(fpCountdownInterval);
+          return;
+        }
+        const totalSec = Math.floor(remMs / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        el.textContent = `เหลือ ${mins}:${secs} นาที`;
+      };
+      updateLabel();
+      fpCountdownInterval = setInterval(updateLabel, 1000);
+    }
+
+    window.regenerateFlagpoleQRCode = function () {
+      const room = document.getElementById('fp-room-select').value || appState.rooms[0];
+      const dateStr = document.getElementById('fp-date-input').value || getTodayDateStr();
+      ensureFlagpoleQrSession(room, dateStr, true);
+      window.generateFlagpoleQRCode();
+      showToast(`สร้าง QR หน้าเสาธงรอบใหม่สำหรับห้อง ${room} แล้ว (อายุ 30 นาที)`);
+    };
+
+    window.generateFlagpoleQRCode = function () {
+      const room = document.getElementById('fp-room-select').value || appState.rooms[0];
+      const dateStr = document.getElementById('fp-date-input').value || getTodayDateStr();
+      const box = document.getElementById('fp-qrcode-canvas-box');
+      if (!box) return;
+      box.innerHTML = '';
+
+      const session = ensureFlagpoleQrSession(room, dateStr, false);
+      startFlagpoleQrCountdown(session.expiresAt);
+
+      document.getElementById('fp-qr-caption').textContent = `QR หน้าเสาธง ห้อง ${room}`;
+      document.getElementById('fp-qr-token').textContent = `รหัสรอบ: ${session.token}`;
+
+      const url = buildStudentFlagpoleUrl(room, dateStr, session);
+      try {
+        if (typeof window.QRCode === 'function') {
+          new window.QRCode(box, {
+            text: url,
+            width: 170,
+            height: 170,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
+          });
+          return;
+        }
+      } catch (_) {}
+      renderFallbackMatrixQR(box, url, room, dateStr);
+    };
+
+    window.copyFlagpoleQrLink = function () {
+      const room = document.getElementById('fp-room-select').value || appState.rooms[0];
+      const dateStr = document.getElementById('fp-date-input').value || getTodayDateStr();
+      const session = ensureFlagpoleQrSession(room, dateStr, false);
+      const url = buildStudentFlagpoleUrl(room, dateStr, session);
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`คัดลอกลิงก์ QR หน้าเสาธง ห้อง ${room} แล้ว`);
+    };
+
+    window.previewStudentFlagpolePortal = function () {
+      const room = document.getElementById('fp-room-select').value || appState.rooms[0];
+      const dateStr = document.getElementById('fp-date-input').value || getTodayDateStr();
+      const syncCode = appState.syncCode || DEFAULT_SYNC_CODE;
+      const session = ensureFlagpoleQrSession(room, dateStr, false);
+      initStudentQrPortal(new URLSearchParams(), {
+        portalType: 'flagpole',
+        room,
+        date: dateStr,
+        sync: syncCode,
+        qrId: session.token,
+        exp: session.expiresAt,
+        cutoff: appState.flagpoleCutoffTime || '08:00',
+        isPreview: true
+      });
     };
 
     // =========================================================
@@ -2729,6 +3343,7 @@
       const syncCode = appState.syncCode || DEFAULT_SYNC_CODE;
       const session = ensureRoomQrSession(room, dateStr, false);
       initStudentQrPortal(new URLSearchParams(), {
+        portalType: 'class',
         room,
         date: dateStr,
         sync: syncCode,
