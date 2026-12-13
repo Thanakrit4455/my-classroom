@@ -104,8 +104,8 @@
   <!-- ========================================================= -->
   <div id="student-exit-wall" class="hidden fixed inset-0 z-[99999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-5">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-7 text-center space-y-4 fade-in">
-      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl">
-        <i class="fa-solid fa-circle-check"></i>
+      <div id="exit-wall-icon-wrap" class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl">
+        <i id="exit-wall-icon" class="fa-solid fa-circle-check"></i>
       </div>
 
       <div class="space-y-1.5">
@@ -145,8 +145,9 @@
         </div>
         <h1 class="text-lg font-bold tracking-tight">ระบบเช็กชื่อเข้าเรียน (QR Check-In)</h1>
         <p id="sqp-teacher-label" class="text-xs text-red-100">คุณครูภัสอร สมการ</p>
-        <div class="pt-1">
+        <div class="pt-1 flex items-center justify-center gap-2 flex-wrap">
           <span id="sqp-cloud-badge" class="inline-block rounded-full bg-white/15 text-[10px] font-semibold px-2.5 py-0.5">กำลังเชื่อมต่อ...</span>
+          <span id="sqp-timer-badge" class="inline-block rounded-full bg-amber-300/20 text-amber-100 text-[10px] font-bold px-2.5 py-0.5">อายุ QR 30 นาที</span>
         </div>
       </div>
 
@@ -449,7 +450,7 @@
                 <button type="button" onclick="switchView('qrcode')" class="rounded-2xl border border-slate-200/80 hover:border-red-300 hover:bg-red-50/40 p-3.5 text-left transition">
                   <span class="text-xl block mb-1">📷</span>
                   <span class="text-xs sm:text-sm font-bold text-slate-900 block">QR Code เช็กชื่อ</span>
-                  <span class="text-[11px] text-slate-500">ให้นักเรียนสแกนยืนยัน</span>
+                  <span class="text-[11px] text-slate-500">อายุ 30 นาที • ล็อกเครื่อง</span>
                 </button>
                 <button type="button" onclick="switchView('gamification')" class="rounded-2xl border border-slate-200/80 hover:border-red-300 hover:bg-red-50/40 p-3.5 text-left transition">
                   <span class="text-xl block mb-1">🏆</span>
@@ -682,7 +683,7 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- MODULE 3: 📷 QR CODE (TEACHER GENERATOR + LIVE FEED)    -->
+        <!-- MODULE 3: 📷 QR CODE (30-MIN TTL + REGENERATE + FEED)    -->
         <!-- ======================================================= -->
         <section id="view-qrcode" class="hidden fade-in space-y-5 no-print">
           <div class="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
@@ -693,17 +694,22 @@
                 </button>
                 <div>
                   <h2 class="text-xl font-bold text-slate-900">📷 สร้าง QR Code ให้นักเรียนสแกนเช็กชื่อ</h2>
-                  <p class="text-xs text-slate-500">เลือกห้องเรียนและวันที่เพื่อแสดง QR Code บนหน้าจอ เมื่อนักเรียนสแกนและกดยืนยันระบบจะบันทึกเข้าห้องและล็อกปิดหน้าจอทันที</p>
+                  <p class="text-xs text-slate-500">QR Code มีอายุ 30 นาทีนับจากเวลาที่สร้าง เมื่อกดสร้างรอบใหม่ลิงก์เก่าจะหมดอายุทันทีและเครื่องเดิมกลับมาใช้รอบใหม่ได้</p>
                 </div>
               </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <!-- Left: QR Code Display Card for Classroom Projection -->
-              <div class="lg:col-span-5 rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col items-center text-center space-y-4">
+              <div class="lg:col-span-5 rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col items-center text-center space-y-3.5">
                 <div class="w-full flex flex-col sm:flex-row gap-2">
                   <select id="qr-room-select" onchange="generateRoomQRCode(); renderQrLiveFeed();" class="room-select flex-1 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800"></select>
                   <input type="date" id="qr-date-input" onchange="generateRoomQRCode(); renderQrLiveFeed();" class="rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" />
+                </div>
+
+                <div class="w-full flex items-center justify-between rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
+                  <span><i class="fa-regular fa-clock mr-1 text-amber-600"></i>อายุ QR: <strong>30 นาที</strong></span>
+                  <span id="qr-expiry-countdown" class="font-bold text-rose-700">--:--</span>
                 </div>
 
                 <div id="qrcode-canvas-box" class="bg-white p-5 rounded-3xl border-2 border-red-100 shadow-sm flex flex-col items-center justify-center min-h-[240px]"></div>
@@ -711,9 +717,14 @@
                 <div class="space-y-1">
                   <p id="qr-caption-title" class="text-base font-bold text-slate-900">QR เช็กชื่อห้อง ม.1/1</p>
                   <p id="qr-caption-sub" class="text-xs text-slate-500">ให้นักเรียนใช้กล้องมือถือสแกนเพื่อเลือกรายชื่อและกดยืนยัน</p>
+                  <p id="qr-token-label" class="text-[11px] font-mono text-slate-400">รหัสรอบ QR: -</p>
                 </div>
 
-                <div class="w-full flex flex-col sm:flex-row gap-2 pt-1">
+                <button type="button" onclick="regenerateRoomQRCode()" class="w-full rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-2 text-xs font-bold text-amber-950 transition">
+                  <i class="fa-solid fa-rotate mr-1"></i>สร้าง QR Code รอบใหม่ (เริ่มนับ 30 นาทีใหม่)
+                </button>
+
+                <div class="w-full flex flex-col sm:flex-row gap-2">
                   <button type="button" onclick="copyQrDirectLink()" class="flex-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 px-3 py-2.5 text-xs font-bold text-slate-800 transition">
                     <i class="fa-solid fa-copy mr-1 text-red-600"></i>คัดลอกลิงก์เช็กชื่อ
                   </button>
@@ -743,8 +754,8 @@
                 </div>
 
                 <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 leading-relaxed">
-                  <strong><i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>การทำงานฝั่งนักเรียน:</strong>
-                  เมื่อนักเรียนสแกน QR Code ระบบจะเปิดหน้าเช็กชื่อเฉพาะของห้องเรียนนั้น เมื่อกด <strong>"ยืนยันว่ามาเข้าเรียน"</strong> ระบบจะบันทึกสถานะมาเรียน (+10 XP) ซิงก์ขึ้น Firebase ทันที ล็อกเครื่อง และขึ้นหน้าแจ้งเตือนให้ปิดหน้าจอได้ทันทีโดยไม่สามารถเข้าใช้งานเว็บหลักได้
+                  <strong><i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>เงื่อนไขอายุและล็อก QR Code:</strong>
+                  QR Code แต่ละรอบมีอายุ <strong>30 นาที</strong> เมื่อครบ 30 นาทีหรือคุณครูคลิก <strong>"สร้าง QR Code รอบใหม่"</strong> QR ตัวเก่าจะใช้ไม่ได้ทันที ส่วนเครื่องที่เคยสแกนรอบเก่าไปแล้วจะถูกปลดล็อกให้กลับมาสแกนเช็กชื่อรอบใหม่ได้อีกครั้ง
                 </div>
               </div>
             </div>
@@ -1059,7 +1070,8 @@
 
     const DEFAULT_SYNC_CODE = 'MYCLASS-M1-M3';
     const STORAGE_KEY = 'my_classroom_full_v1';
-    const DEVICE_LOCK_PREFIX = 'my_classroom_qr_lock_v1__';
+    const DEVICE_LOCK_PREFIX = 'my_classroom_qr_lock_v2__';
+    const QR_TTL_MS = 30 * 60 * 1000; // อายุ QR Code 30 นาที
 
     const DEFAULT_ROOMS = [
       'ม.1/1', 'ม.1/2', 'ม.1/3',
@@ -1302,6 +1314,7 @@
         lastUpdatedAt: Date.now(),
         rooms: [...DEFAULT_ROOMS],
         rostersByRoom: JSON.parse(JSON.stringify(DEFAULT_ROSTERS)),
+        qrSessions: {},
         attendanceRecords: {
           [`${today}__ม.1/1`]: {
             '10066': { status: 'มา', time: '08:15:10 น.', reason: '' },
@@ -1337,11 +1350,15 @@
     let firestoreUnsubscribe = null;
     let isApplyingRemoteSnapshot = false;
     let isStudentPortalActive = false;
+    let qrCountdownInterval = null;
+    let studentExpiryWatchInterval = null;
 
     let studentPortalCtx = {
       room: '',
       date: '',
       sync: '',
+      qrId: '',
+      exp: 0,
       roster: [],
       selectedStudent: null,
       isPreview: false
@@ -1398,14 +1415,18 @@
               if (remote && Array.isArray(remote.rooms)) {
                 const keepCode = appState.syncCode;
                 isApplyingRemoteSnapshot = true;
-                appState = { ...remote, syncCode: keepCode };
+                appState = { qrSessions: {}, ...remote, syncCode: keepCode };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
 
                 if (isStudentPortalActive) {
-                  if (appState.rostersByRoom && appState.rostersByRoom[studentPortalCtx.room]) {
-                    studentPortalCtx.roster = appState.rostersByRoom[studentPortalCtx.room];
+                  if (isQrExpiredOrReplaced(studentPortalCtx.room, studentPortalCtx.date, studentPortalCtx.qrId, studentPortalCtx.exp)) {
+                    showQrExpiredLockScreen(studentPortalCtx.room, studentPortalCtx.date);
+                  } else {
+                    if (appState.rostersByRoom && appState.rostersByRoom[studentPortalCtx.room]) {
+                      studentPortalCtx.roster = appState.rostersByRoom[studentPortalCtx.room];
+                    }
+                    window.renderStudentQrRosterList();
                   }
-                  window.renderStudentQrRosterList();
                 } else {
                   refreshActiveTeacherView();
                 }
@@ -1451,7 +1472,7 @@
           const remote = JSON.parse(snap.data().stateJson);
           if (remote && Array.isArray(remote.rooms)) {
             const keepCode = appState.syncCode;
-            appState = { ...remote, syncCode: keepCode };
+            appState = { qrSessions: {}, ...remote, syncCode: keepCode };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             if (!isStudentPortalActive) {
               refreshActiveTeacherView();
@@ -1472,7 +1493,10 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.rooms)) return parsed;
+          if (parsed && Array.isArray(parsed.rooms)) {
+            if (!parsed.qrSessions) parsed.qrSessions = {};
+            return parsed;
+          }
         }
       } catch (e) {
         console.error(e);
@@ -1528,7 +1552,7 @@
     });
 
     // =========================================================
-    // DEDICATED STUDENT QR CHECK-IN PORTAL & FULL LOCKDOWN
+    // DEDICATED STUDENT QR CHECK-IN PORTAL (30-MIN TTL + LOCK)
     // =========================================================
     function destroyTeacherShellCompletely() {
       const shell = document.getElementById('teacher-app-shell');
@@ -1538,8 +1562,13 @@
       document.body.classList.add('student-screen-locked');
     }
 
-    function readDeviceQrLock(syncCode, dateStr, room) {
-      const lockKey = `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}`;
+    function getQrTokenLockKey(syncCode, dateStr, room, qrToken) {
+      return `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}__${qrToken}`;
+    }
+
+    function readDeviceQrLock(syncCode, dateStr, room, qrToken) {
+      if (!qrToken) return null;
+      const lockKey = getQrTokenLockKey(syncCode, dateStr, room, qrToken);
       const raw = localStorage.getItem(lockKey) || sessionStorage.getItem(lockKey);
       if (!raw) return null;
       try {
@@ -1549,11 +1578,26 @@
       }
     }
 
-    function writeDeviceQrLock(syncCode, dateStr, room, payload) {
-      const lockKey = `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}`;
+    function writeDeviceQrLock(syncCode, dateStr, room, qrToken, payload) {
+      if (!qrToken) return;
+      const lockKey = getQrTokenLockKey(syncCode, dateStr, room, qrToken);
       const json = JSON.stringify(payload);
       try { localStorage.setItem(lockKey, json); } catch (_) {}
       try { sessionStorage.setItem(lockKey, json); } catch (_) {}
+    }
+
+    function isQrExpiredOrReplaced(room, dateStr, qrToken, expParam) {
+      const now = Date.now();
+      const expNum = Number(expParam || 0);
+      if (expNum > 0 && now > expNum) return true;
+
+      const sessionKey = `${dateStr}__${room}`;
+      const activeSession = appState.qrSessions && appState.qrSessions[sessionKey];
+      if (activeSession) {
+        if (now > Number(activeSession.expiresAt || 0)) return true;
+        if (qrToken && activeSession.token !== qrToken) return true;
+      }
+      return false;
     }
 
     function installBackNavigationTrap() {
@@ -1585,6 +1629,8 @@
       const room = overrideOpts?.room || urlParams.get('room') || appState.rooms[0] || 'ม.1/1';
       const dateStr = overrideOpts?.date || urlParams.get('date') || today;
       const syncCode = overrideOpts?.sync || urlParams.get('sync') || appState.syncCode || DEFAULT_SYNC_CODE;
+      const qrId = overrideOpts?.qrId || urlParams.get('qrid') || '';
+      const exp = Number(overrideOpts?.exp || urlParams.get('exp') || 0);
 
       appState.syncCode = syncCode;
 
@@ -1596,6 +1642,8 @@
         room,
         date: dateStr,
         sync: syncCode,
+        qrId,
+        exp,
         roster: initialRoster,
         selectedStudent: null,
         isPreview
@@ -1604,7 +1652,12 @@
       document.getElementById('sqp-room-badge').textContent = `ห้องเรียน ${room}`;
       document.getElementById('sqp-date-text').textContent = formatThaiFullDateInfo(dateStr).fullText;
 
-      const existingLock = !isPreview ? readDeviceQrLock(syncCode, dateStr, room) : null;
+      if (isQrExpiredOrReplaced(room, dateStr, qrId, exp)) {
+        showQrExpiredLockScreen(room, dateStr);
+        return;
+      }
+
+      const existingLock = !isPreview ? readDeviceQrLock(syncCode, dateStr, room, qrId) : null;
       if (existingLock) {
         showStudentExitLockScreen(
           existingLock.studentName,
@@ -1617,6 +1670,28 @@
         startFirestoreRealtimeListener();
         return;
       }
+
+      if (studentExpiryWatchInterval) clearInterval(studentExpiryWatchInterval);
+      studentExpiryWatchInterval = setInterval(() => {
+        if (!isStudentPortalActive) {
+          clearInterval(studentExpiryWatchInterval);
+          return;
+        }
+        const timerBadge = document.getElementById('sqp-timer-badge');
+        if (exp > 0 && timerBadge) {
+          const remMs = exp - Date.now();
+          if (remMs > 0) {
+            const totalSec = Math.floor(remMs / 1000);
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            timerBadge.textContent = `เหลือ ${mins}:${secs} นาที`;
+          }
+        }
+        if (isQrExpiredOrReplaced(room, dateStr, qrId, exp)) {
+          clearInterval(studentExpiryWatchInterval);
+          showQrExpiredLockScreen(room, dateStr);
+        }
+      }, 1000);
 
       window.renderStudentQrRosterList();
       startFirestoreRealtimeListener();
@@ -1696,14 +1771,25 @@
       const st = studentPortalCtx.selectedStudent;
       if (!st) return;
 
+      const { room, date, sync, qrId, exp, isPreview } = studentPortalCtx;
+
+      if (isQrExpiredOrReplaced(room, date, qrId, exp)) {
+        showQrExpiredLockScreen(room, date);
+        return;
+      }
+
       const btn = document.getElementById('sqp-submit-btn');
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังบันทึกและล็อกหน้าจอ...</span>`;
 
-      const { room, date, sync, isPreview } = studentPortalCtx;
       const nowTime = getCurrentTimeStr();
 
       await window.syncCloudNow(false);
+
+      if (isQrExpiredOrReplaced(room, date, qrId, exp)) {
+        showQrExpiredLockScreen(room, date);
+        return;
+      }
 
       const key = `${date}__${room}`;
       if (!appState.attendanceRecords[key]) appState.attendanceRecords[key] = {};
@@ -1719,7 +1805,7 @@
       await window.syncCloudNow(true);
 
       if (!isPreview) {
-        writeDeviceQrLock(sync, date, room, {
+        writeDeviceQrLock(sync, date, room, qrId, {
           studentId: st.id,
           studentNo: st.no,
           studentName: st.name,
@@ -1728,12 +1814,6 @@
       }
 
       showStudentExitLockScreen(st.name, st.no, nowTime, room, date, false);
-
-      if (!isPreview) {
-        setTimeout(() => {
-          window.forceExitStudentPortal();
-        }, 1200);
-      }
     };
 
     window.forceExitStudentPortal = function () {
@@ -1750,6 +1830,34 @@
       }
     };
 
+    function showQrExpiredLockScreen(room, dateStr) {
+      if (!studentPortalCtx.isPreview) {
+        destroyTeacherShellCompletely();
+      }
+      document.getElementById('student-qr-portal')?.classList.add('hidden');
+      const wall = document.getElementById('student-exit-wall');
+      wall.classList.remove('hidden');
+
+      const iconWrap = document.getElementById('exit-wall-icon-wrap');
+      const iconEl = document.getElementById('exit-wall-icon');
+      if (iconWrap) iconWrap.className = 'w-16 h-16 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-3xl';
+      if (iconEl) iconEl.className = 'fa-solid fa-clock';
+
+      document.getElementById('exit-wall-title').textContent = 'QR Code นี้หมดอายุหรือถูกยกเลิกแล้ว';
+      document.getElementById('exit-wall-desc').textContent =
+        'QR Code มีอายุการใช้งาน 30 นาที หรือคุณครูได้สร้าง QR Code รอบใหม่แล้ว กรุณาสแกน QR Code ปัจจุบันจากหน้าจอของคุณครู';
+
+      document.getElementById('exit-wall-receipt').innerHTML = `
+        <p><strong>ห้องเรียน:</strong> ${escapeHtml(room)}</p>
+        <p><strong>วันที่:</strong> ${escapeHtml(formatThaiFullDateInfo(dateStr).fullText)}</p>
+        <p><strong>สถานะลิงก์:</strong> <span class="text-rose-700 font-bold">หมดเวลา (เกิน 30 นาที) / ถูกแทนที่ด้วยรอบใหม่</span></p>
+      `;
+
+      try {
+        window.history.replaceState(null, '', window.location.pathname + '?expired=1');
+      } catch (_) {}
+    }
+
     function showStudentExitLockScreen(studentName, studentNo, timeStr, room, dateStr, wasAlreadyLocked) {
       if (!studentPortalCtx.isPreview) {
         destroyTeacherShellCompletely();
@@ -1758,12 +1866,17 @@
       const wall = document.getElementById('student-exit-wall');
       wall.classList.remove('hidden');
 
+      const iconWrap = document.getElementById('exit-wall-icon-wrap');
+      const iconEl = document.getElementById('exit-wall-icon');
+      if (iconWrap) iconWrap.className = 'w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl';
+      if (iconEl) iconEl.className = 'fa-solid fa-circle-check';
+
       document.getElementById('exit-wall-title').textContent = wasAlreadyLocked
         ? 'เช็กชื่อไปแล้ว • สามารถปิดหน้าจอได้ทันที'
         : 'เช็กชื่อเรียบร้อยแล้ว! สามารถปิดหน้าจอได้ทันที';
 
       document.getElementById('exit-wall-desc').textContent = wasAlreadyLocked
-        ? 'เครื่องนี้บันทึกการเช็กชื่อไว้แล้ว ระบบล็อกการเข้าถึงหน้าเว็บหลักเพื่อป้องกันการกดซ้ำหรือเข้าใช้งานระบบของครู'
+        ? 'เครื่องนี้บันทึกการเช็กชื่อในรอบ QR นี้ไว้แล้ว ระบบล็อกการเข้าถึงหน้าเว็บหลักเพื่อป้องกันการกดเช็กให้เพื่อน (หากคุณครูสร้าง QR รอบใหม่ เครื่องนี้จะกลับมาสแกนได้อีกครั้ง)'
         : 'บันทึกการมาเรียน (+10 XP) เรียบร้อยแล้ว ระบบได้ปิดหน้าเว็บหลักและล็อกหน้าจอเพื่อความปลอดภัย';
 
       document.getElementById('exit-wall-receipt').innerHTML = `
@@ -2188,7 +2301,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed && Array.isArray(parsed.rooms)) {
-            appState = parsed;
+            appState = { qrSessions: {}, ...parsed };
             saveAppState();
             refreshAllRoomDropdowns();
             renderRoomsView();
@@ -2449,13 +2562,59 @@
     };
 
     // =========================================================
-    // MODULE 3: TEACHER QR CODE GENERATOR & LIVE FEED
+    // MODULE 3: TEACHER QR CODE GENERATOR (30-MIN TTL) & FEED
     // =========================================================
-    function buildStudentCheckInUrl(room, dateStr) {
+    function ensureRoomQrSession(room, dateStr, forceNew = false) {
+      if (!appState.qrSessions) appState.qrSessions = {};
+      const sessionKey = `${dateStr}__${room}`;
+      const now = Date.now();
+      const existing = appState.qrSessions[sessionKey];
+
+      if (forceNew || !existing || now >= Number(existing.expiresAt || 0)) {
+        const newToken = 'QR_' + now.toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        appState.qrSessions[sessionKey] = {
+          token: newToken,
+          createdAt: now,
+          expiresAt: now + QR_TTL_MS
+        };
+        saveAppState();
+      }
+      return appState.qrSessions[sessionKey];
+    }
+
+    function buildStudentCheckInUrl(room, dateStr, session) {
       const baseUrl = window.location.href.split('#')[0].split('?')[0];
       const syncCode = appState.syncCode || DEFAULT_SYNC_CODE;
-      return `${baseUrl}?mode=student_checkin&sync=${encodeURIComponent(syncCode)}&room=${encodeURIComponent(room)}&date=${encodeURIComponent(dateStr)}`;
+      return `${baseUrl}?mode=student_checkin&sync=${encodeURIComponent(syncCode)}&room=${encodeURIComponent(room)}&date=${encodeURIComponent(dateStr)}&qrid=${encodeURIComponent(session.token)}&exp=${encodeURIComponent(session.expiresAt)}`;
     }
+
+    function startQrCountdownTimer(expiresAt) {
+      if (qrCountdownInterval) clearInterval(qrCountdownInterval);
+      const updateLabel = () => {
+        const el = document.getElementById('qr-expiry-countdown');
+        if (!el) return;
+        const remMs = Number(expiresAt) - Date.now();
+        if (remMs <= 0) {
+          el.textContent = 'หมดอายุแล้ว (กดสร้างรอบใหม่)';
+          clearInterval(qrCountdownInterval);
+          return;
+        }
+        const totalSec = Math.floor(remMs / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        el.textContent = `เหลือ ${mins}:${secs} นาที`;
+      };
+      updateLabel();
+      qrCountdownInterval = setInterval(updateLabel, 1000);
+    }
+
+    window.regenerateRoomQRCode = function () {
+      const room = document.getElementById('qr-room-select').value || appState.rooms[0];
+      const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
+      ensureRoomQrSession(room, dateStr, true);
+      window.generateRoomQRCode();
+      showToast(`สร้าง QR Code รอบใหม่สำหรับห้อง ${room} แล้ว (มีอายุ 30 นาที)`);
+    };
 
     window.generateRoomQRCode = function () {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
@@ -2464,10 +2623,15 @@
       if (!box) return;
       box.innerHTML = '';
 
+      const session = ensureRoomQrSession(room, dateStr, false);
+      startQrCountdownTimer(session.expiresAt);
+
       document.getElementById('qr-caption-title').textContent = `QR เช็กชื่อห้อง ${room}`;
       document.getElementById('qr-caption-sub').textContent = `ประจำ${formatThaiFullDateInfo(dateStr).fullText}`;
+      const tokenEl = document.getElementById('qr-token-label');
+      if (tokenEl) tokenEl.textContent = `รหัสรอบ QR: ${session.token}`;
 
-      const qrPayloadUrl = buildStudentCheckInUrl(room, dateStr);
+      const qrPayloadUrl = buildStudentCheckInUrl(room, dateStr, session);
 
       try {
         if (typeof window.QRCode === 'function') {
@@ -2548,24 +2712,28 @@
     window.copyQrDirectLink = function () {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
-      const url = buildStudentCheckInUrl(room, dateStr);
+      const session = ensureRoomQrSession(room, dateStr, false);
+      const url = buildStudentCheckInUrl(room, dateStr, session);
       const ta = document.createElement('textarea');
       ta.value = url;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast(`คัดลอกลิงก์เช็กชื่อห้อง ${room} เรียบร้อยแล้ว`);
+      showToast(`คัดลอกลิงก์เช็กชื่อห้อง ${room} (อายุ 30 นาที) เรียบร้อยแล้ว`);
     };
 
     window.previewStudentQrPortal = function () {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
       const syncCode = appState.syncCode || DEFAULT_SYNC_CODE;
+      const session = ensureRoomQrSession(room, dateStr, false);
       initStudentQrPortal(new URLSearchParams(), {
         room,
         date: dateStr,
         sync: syncCode,
+        qrId: session.token,
+        exp: session.expiresAt,
         isPreview: true
       });
     };
