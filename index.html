@@ -30,6 +30,11 @@
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
     }
+    body.student-screen-locked {
+      overflow: hidden !important;
+      touch-action: none !important;
+      user-select: none !important;
+    }
     button, select, input, a {
       touch-action: manipulation;
     }
@@ -95,6 +100,40 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
 
   <!-- ========================================================= -->
+  <!-- HARD FULL-SCREEN EXIT / LOCK WALL AFTER QR CHECK-IN       -->
+  <!-- ========================================================= -->
+  <div id="student-exit-wall" class="hidden fixed inset-0 z-[99999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-7 text-center space-y-4 fade-in">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+
+      <div class="space-y-1.5">
+        <h2 id="exit-wall-title" class="text-xl font-bold text-slate-900">เช็กชื่อเรียบร้อยแล้ว! สามารถปิดหน้าจอได้</h2>
+        <p id="exit-wall-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          ระบบบันทึกการเข้าเรียนของคุณเรียบร้อยแล้ว และล็อกการเข้าถึงหน้าเว็บหลักเพื่อความปลอดภัย
+        </p>
+      </div>
+
+      <div id="exit-wall-receipt" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-700 text-left space-y-1"></div>
+
+      <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs font-bold text-rose-700">
+        <i class="fa-solid fa-shield-halved mr-1"></i>
+        <span>สามารถปิดหน้าต่างเบราว์เซอร์หรือปิดหน้าจอได้ทันที</span>
+      </div>
+
+      <button
+        type="button"
+        onclick="forceExitStudentPortal()"
+        class="w-full rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold text-sm py-3 px-4 shadow-md transition flex items-center justify-center gap-2"
+      >
+        <i class="fa-solid fa-power-off"></i>
+        <span>ปิดหน้าต่าง / ออกจากระบบทันที</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- DEDICATED STUDENT QR CHECK-IN PORTAL (ONLY WHEN SCANNED)  -->
   <!-- ========================================================= -->
   <div id="student-qr-portal" class="hidden min-h-screen w-full bg-gradient-to-b from-red-50 via-white to-slate-100 flex items-center justify-center p-4">
@@ -152,30 +191,6 @@
             <span>ยืนยันว่ามาเข้าเรียน</span>
           </button>
         </div>
-      </div>
-
-      <!-- Step 2: Locked / Exited Screen After Confirmation -->
-      <div id="sqp-locked-body" class="hidden p-6 sm:p-8 text-center space-y-4">
-        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl">
-          <i class="fa-solid fa-check"></i>
-        </div>
-        <div class="space-y-1">
-          <h2 id="sqp-locked-title" class="text-lg font-bold text-slate-900">เช็กชื่อเรียบร้อยแล้ว!</h2>
-          <p id="sqp-locked-desc" class="text-xs text-slate-600 leading-relaxed">
-            ระบบบันทึกการมาเรียนของคุณเรียบร้อยแล้ว และออกจากระบบเช็กชื่อทันที
-          </p>
-        </div>
-        <div id="sqp-locked-receipt" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1"></div>
-        <p class="text-[11px] text-rose-600 font-semibold">
-          <i class="fa-solid fa-lock mr-1"></i>ระบบปิดการเช็กชื่อบนอุปกรณ์นี้แล้ว สามารถปิดหน้าต่างเบราว์เซอร์ได้ทันที
-        </p>
-        <button
-          type="button"
-          onclick="forceExitStudentPortal()"
-          class="w-full rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 px-4 transition"
-        >
-          ออกจากหน้าเช็กชื่อ
-        </button>
       </div>
     </div>
   </div>
@@ -678,7 +693,7 @@
                 </button>
                 <div>
                   <h2 class="text-xl font-bold text-slate-900">📷 สร้าง QR Code ให้นักเรียนสแกนเช็กชื่อ</h2>
-                  <p class="text-xs text-slate-500">เลือกห้องเรียนและวันที่เพื่อแสดง QR Code บนหน้าจอ เมื่อนักเรียนสแกนและกดยืนยันระบบจะบันทึกเข้าห้องและบังคับออกทันที</p>
+                  <p class="text-xs text-slate-500">เลือกห้องเรียนและวันที่เพื่อแสดง QR Code บนหน้าจอ เมื่อนักเรียนสแกนและกดยืนยันระบบจะบันทึกเข้าห้องและล็อกปิดหน้าจอทันที</p>
                 </div>
               </div>
             </div>
@@ -729,7 +744,7 @@
 
                 <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 leading-relaxed">
                   <strong><i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>การทำงานฝั่งนักเรียน:</strong>
-                  เมื่อนักเรียนสแกน QR Code ระบบจะเปิดหน้าเช็กชื่อเฉพาะของห้องเรียนนั้น (ซ่อนเมนูครูทั้งหมด) เมื่อนักเรียนค้นหาชื่อตัวเองและกด <strong>"ยืนยันว่ามาเข้าเรียน"</strong> ระบบจะบันทึกสถานะมาเรียน (+10 XP) ซิงก์ขึ้น Firebase ทันที ล็อกเครื่องไม่ให้กดซ้ำ และบังคับออกจากหน้าเช็กชื่อทันที
+                  เมื่อนักเรียนสแกน QR Code ระบบจะเปิดหน้าเช็กชื่อเฉพาะของห้องเรียนนั้น เมื่อกด <strong>"ยืนยันว่ามาเข้าเรียน"</strong> ระบบจะบันทึกสถานะมาเรียน (+10 XP) ซิงก์ขึ้น Firebase ทันที ล็อกเครื่อง และขึ้นหน้าแจ้งเตือนให้ปิดหน้าจอได้ทันทีโดยไม่สามารถเข้าใช้งานเว็บหลักได้
                 </div>
               </div>
             </div>
@@ -1349,6 +1364,7 @@
     }
 
     function refreshActiveTeacherView() {
+      if (isStudentPortalActive) return;
       refreshAllRoomDropdowns();
       updateHeroStats();
       if (!document.getElementById('view-home').classList.contains('hidden')) renderHomeStats();
@@ -1512,18 +1528,63 @@
     });
 
     // =========================================================
-    // DEDICATED STUDENT QR CHECK-IN PORTAL LOGIC
+    // DEDICATED STUDENT QR CHECK-IN PORTAL & FULL LOCKDOWN
     // =========================================================
+    function destroyTeacherShellCompletely() {
+      const shell = document.getElementById('teacher-app-shell');
+      if (shell) {
+        shell.remove();
+      }
+      document.body.classList.add('student-screen-locked');
+    }
+
+    function readDeviceQrLock(syncCode, dateStr, room) {
+      const lockKey = `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}`;
+      const raw = localStorage.getItem(lockKey) || sessionStorage.getItem(lockKey);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeDeviceQrLock(syncCode, dateStr, room, payload) {
+      const lockKey = `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}`;
+      const json = JSON.stringify(payload);
+      try { localStorage.setItem(lockKey, json); } catch (_) {}
+      try { sessionStorage.setItem(lockKey, json); } catch (_) {}
+    }
+
+    function installBackNavigationTrap() {
+      try {
+        window.history.pushState(null, '', window.location.href);
+        window.addEventListener('popstate', () => {
+          if (isStudentPortalActive) {
+            window.history.pushState(null, '', window.location.href);
+            window.forceExitStudentPortal();
+          }
+        });
+      } catch (_) {}
+    }
+
     async function initStudentQrPortal(urlParams, overrideOpts = null) {
       isStudentPortalActive = true;
-      document.getElementById('teacher-app-shell').classList.add('hidden');
+      const isPreview = Boolean(overrideOpts?.isPreview);
+
+      if (!isPreview) {
+        destroyTeacherShellCompletely();
+        installBackNavigationTrap();
+      } else {
+        document.getElementById('teacher-app-shell')?.classList.add('hidden');
+      }
+
       document.getElementById('student-qr-portal').classList.remove('hidden');
 
       const today = getTodayDateStr();
       const room = overrideOpts?.room || urlParams.get('room') || appState.rooms[0] || 'ม.1/1';
       const dateStr = overrideOpts?.date || urlParams.get('date') || today;
       const syncCode = overrideOpts?.sync || urlParams.get('sync') || appState.syncCode || DEFAULT_SYNC_CODE;
-      const isPreview = Boolean(overrideOpts?.isPreview);
 
       appState.syncCode = syncCode;
 
@@ -1543,15 +1604,18 @@
       document.getElementById('sqp-room-badge').textContent = `ห้องเรียน ${room}`;
       document.getElementById('sqp-date-text').textContent = formatThaiFullDateInfo(dateStr).fullText;
 
-      const lockKey = `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}`;
-      const existingLockRaw = !isPreview ? localStorage.getItem(lockKey) : null;
-      if (existingLockRaw) {
-        try {
-          const lockInfo = JSON.parse(existingLockRaw);
-          showStudentLockedScreen(lockInfo.studentName, lockInfo.studentNo, lockInfo.time, room, dateStr, true);
-          startFirestoreRealtimeListener();
-          return;
-        } catch (_) {}
+      const existingLock = !isPreview ? readDeviceQrLock(syncCode, dateStr, room) : null;
+      if (existingLock) {
+        showStudentExitLockScreen(
+          existingLock.studentName,
+          existingLock.studentNo,
+          existingLock.time,
+          room,
+          dateStr,
+          true
+        );
+        startFirestoreRealtimeListener();
+        return;
       }
 
       window.renderStudentQrRosterList();
@@ -1560,7 +1624,8 @@
 
     window.renderStudentQrRosterList = function () {
       const listEl = document.getElementById('sqp-roster-list');
-      const query = (document.getElementById('sqp-search-input').value || '').trim().toLowerCase();
+      if (!listEl) return;
+      const query = (document.getElementById('sqp-search-input')?.value || '').trim().toLowerCase();
       const { room, date, roster, selectedStudent } = studentPortalCtx;
       const key = `${date}__${room}`;
       const dayRecord = (appState.attendanceRecords && appState.attendanceRecords[key]) || {};
@@ -1633,7 +1698,7 @@
 
       const btn = document.getElementById('sqp-submit-btn');
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังบันทึกและออกจากระบบ...</span>`;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังบันทึกและล็อกหน้าจอ...</span>`;
 
       const { room, date, sync, isPreview } = studentPortalCtx;
       const nowTime = getCurrentTimeStr();
@@ -1654,53 +1719,61 @@
       await window.syncCloudNow(true);
 
       if (!isPreview) {
-        const lockKey = `${DEVICE_LOCK_PREFIX}${sync}__${date}__${room}`;
-        localStorage.setItem(lockKey, JSON.stringify({
+        writeDeviceQrLock(sync, date, room, {
           studentId: st.id,
           studentNo: st.no,
           studentName: st.name,
           time: nowTime
-        }));
+        });
       }
 
-      showStudentLockedScreen(st.name, st.no, nowTime, room, date, false);
+      showStudentExitLockScreen(st.name, st.no, nowTime, room, date, false);
 
-      setTimeout(() => {
-        window.forceExitStudentPortal();
-      }, 1500);
+      if (!isPreview) {
+        setTimeout(() => {
+          window.forceExitStudentPortal();
+        }, 1200);
+      }
     };
 
     window.forceExitStudentPortal = function () {
+      if (studentPortalCtx.isPreview) {
+        window.location.href = window.location.pathname;
+        return;
+      }
+      document.body.innerHTML = '';
       try { window.close(); } catch (_) {}
       try {
-        if (studentPortalCtx.isPreview) {
-          window.location.href = window.location.pathname;
-        } else {
-          window.location.replace('about:blank');
-        }
-      } catch (_) {}
+        window.location.replace('about:blank');
+      } catch (_) {
+        try { window.location.href = 'about:blank'; } catch (_) {}
+      }
     };
 
-    function showStudentLockedScreen(studentName, studentNo, timeStr, room, dateStr, wasAlreadyLocked) {
-      document.getElementById('sqp-checkin-body').classList.add('hidden');
-      document.getElementById('sqp-locked-body').classList.remove('hidden');
+    function showStudentExitLockScreen(studentName, studentNo, timeStr, room, dateStr, wasAlreadyLocked) {
+      if (!studentPortalCtx.isPreview) {
+        destroyTeacherShellCompletely();
+      }
+      document.getElementById('student-qr-portal')?.classList.add('hidden');
+      const wall = document.getElementById('student-exit-wall');
+      wall.classList.remove('hidden');
 
-      document.getElementById('sqp-locked-title').textContent = wasAlreadyLocked
-        ? 'อุปกรณ์นี้เช็กชื่อเข้าเรียนไปแล้ว'
-        : 'ยืนยันมาเข้าเรียนสำเร็จ! (+10 XP)';
+      document.getElementById('exit-wall-title').textContent = wasAlreadyLocked
+        ? 'เช็กชื่อไปแล้ว • สามารถปิดหน้าจอได้ทันที'
+        : 'เช็กชื่อเรียบร้อยแล้ว! สามารถปิดหน้าจอได้ทันที';
 
-      document.getElementById('sqp-locked-desc').textContent = wasAlreadyLocked
-        ? 'ระบบล็อกการเช็กชื่อซ้ำบนอุปกรณ์เครื่องนี้เรียบร้อยแล้ว'
-        : 'บันทึกข้อมูลส่งถึงคุณครูภัสอร สมการ เรียบร้อยแล้ว ระบบกำลังปิดหน้าเช็กชื่อทันที';
+      document.getElementById('exit-wall-desc').textContent = wasAlreadyLocked
+        ? 'เครื่องนี้บันทึกการเช็กชื่อไว้แล้ว ระบบล็อกการเข้าถึงหน้าเว็บหลักเพื่อป้องกันการกดซ้ำหรือเข้าใช้งานระบบของครู'
+        : 'บันทึกการมาเรียน (+10 XP) เรียบร้อยแล้ว ระบบได้ปิดหน้าเว็บหลักและล็อกหน้าจอเพื่อความปลอดภัย';
 
-      document.getElementById('sqp-locked-receipt').innerHTML = `
+      document.getElementById('exit-wall-receipt').innerHTML = `
         <p><strong>นักเรียน:</strong> เลขที่ ${escapeHtml(studentNo)} ${escapeHtml(studentName)}</p>
         <p><strong>ห้องเรียน:</strong> ${escapeHtml(room)} • <strong>สถานะ:</strong> <span class="text-emerald-700 font-bold">มาเรียน</span></p>
         <p><strong>เวลาบันทึก:</strong> ${escapeHtml(timeStr)} (${escapeHtml(formatThaiFullDateInfo(dateStr).fullText)})</p>
       `;
 
       try {
-        window.history.replaceState(null, '', window.location.pathname);
+        window.history.replaceState(null, '', window.location.pathname + '?locked=1');
       } catch (_) {}
     }
 
@@ -1708,6 +1781,7 @@
     // TEACHER NAVIGATION & UI CONTROLS
     // =========================================================
     window.switchView = function (viewName) {
+      if (isStudentPortalActive && !studentPortalCtx.isPreview) return;
       window.toggleMobileSidebar(false);
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1785,6 +1859,7 @@
 
     function showToast(msg, isError = false) {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const toast = document.createElement('div');
       toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium transition-all duration-300 ${
         isError
