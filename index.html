@@ -16,9 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- QR Code Generator & Live Camera Scanner -->
+  <!-- QR Code Generator -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     body {
       font-family: 'Prompt', sans-serif;
@@ -36,7 +35,7 @@
     }
     @media (pointer: coarse) {
       button, select, input[type="date"], input[type="month"], input[type="text"], input[type="number"] {
-        min-height: 40px;
+        min-height: 42px;
       }
       input[type="text"], input[type="number"], select {
         font-size: 16px !important;
@@ -95,13 +94,89 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
 
+  <!-- ========================================================= -->
+  <!-- DEDICATED STUDENT QR CHECK-IN PORTAL (ONLY WHEN SCANNED)  -->
+  <!-- ========================================================= -->
+  <div id="student-qr-portal" class="hidden min-h-screen w-full bg-gradient-to-b from-red-50 via-white to-slate-100 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden fade-in">
+      <!-- Header -->
+      <div class="bg-red-600 text-white px-6 py-5 text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-white/15 mx-auto flex items-center justify-center mb-2">
+          <i class="fa-solid fa-clipboard-check text-2xl"></i>
+        </div>
+        <h1 class="text-lg font-bold tracking-tight">ระบบเช็กชื่อเข้าเรียน (QR Check-In)</h1>
+        <p id="sqp-teacher-label" class="text-xs text-red-100">คุณครูภัสอร สมการ</p>
+      </div>
+
+      <!-- Step 1: Student Selection & Confirm -->
+      <div id="sqp-checkin-body" class="p-5 sm:p-6 space-y-4">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-center space-y-1">
+          <span id="sqp-room-badge" class="inline-block rounded-full bg-red-100 text-red-700 font-bold text-xs px-3 py-0.5">ห้องเรียน -</span>
+          <p id="sqp-date-text" class="text-xs font-semibold text-slate-700">กำลังโหลดวันที่...</p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="sqp-search-input"
+            oninput="renderStudentQrRosterList()"
+            placeholder="ค้นหาชื่อ หรือ เลขที่ของนักเรียน..."
+            class="w-full rounded-2xl bg-slate-50 border border-slate-300 pl-9 pr-3.5 py-2.5 text-sm text-slate-900 focus:border-red-500 focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <!-- Student Roster List -->
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-semibold text-slate-500 px-1">แตะเลือกรายชื่อของคุณด้านล่าง:</p>
+          <div id="sqp-roster-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+
+        <!-- Selected Student Confirmation Bar -->
+        <div id="sqp-confirm-box" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-3">
+          <div class="text-center">
+            <span class="text-[11px] font-semibold text-emerald-700 block">รายชื่อที่เลือก</span>
+            <p id="sqp-selected-name" class="text-sm font-bold text-slate-900 mt-0.5">-</p>
+          </div>
+          <button
+            type="button"
+            id="sqp-submit-btn"
+            onclick="confirmStudentQrAttendance()"
+            class="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm py-3 px-4 shadow-md transition flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-circle-check"></i>
+            <span>ยืนยันว่ามาเข้าเรียน</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Locked / Exited Screen After Confirmation -->
+      <div id="sqp-locked-body" class="hidden p-6 sm:p-8 text-center space-y-4">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <div class="space-y-1">
+          <h2 id="sqp-locked-title" class="text-lg font-bold text-slate-900">เช็กชื่อเรียบร้อยแล้ว!</h2>
+          <p id="sqp-locked-desc" class="text-xs text-slate-600 leading-relaxed">
+            ระบบบันทึกการมาเรียนของคุณเรียบร้อยแล้ว และออกจากระบบเช็กชื่อทันที
+          </p>
+        </div>
+        <div id="sqp-locked-receipt" class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1"></div>
+        <p class="text-[11px] text-rose-600 font-semibold">
+          <i class="fa-solid fa-lock mr-1"></i>ระบบปิดการเช็กชื่อบนอุปกรณ์นี้แล้ว สามารถปิดหน้าต่างเบราว์เซอร์ได้ทันที
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-30 hidden bg-slate-900/40 backdrop-blur-xs lg:hidden no-print"></div>
 
   <!-- ========================================================= -->
-  <!-- APP SHELL: LEFT SIDEBAR + RIGHT MAIN WORKSPACE            -->
+  <!-- TEACHER APP SHELL: LEFT SIDEBAR + RIGHT MAIN WORKSPACE    -->
   <!-- ========================================================= -->
-  <div class="min-h-screen flex w-full">
+  <div id="teacher-app-shell" class="min-h-screen flex w-full">
 
     <!-- LEFT SIDEBAR -->
     <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
@@ -139,7 +214,7 @@
           </button>
           <button type="button" id="nav-qrcode" onclick="switchView('qrcode')" class="nav-btn nav-item-inactive w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
             <i class="fa-solid fa-qrcode w-4 text-center"></i>
-            <span>📷 QR Code</span>
+            <span>📷 QR Code เช็กชื่อ</span>
           </button>
           <button type="button" id="nav-gamification" onclick="switchView('gamification')" class="nav-btn nav-item-inactive w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
             <i class="fa-solid fa-trophy w-4 text-center"></i>
@@ -328,7 +403,10 @@
 
               <div id="home-room-bars" class="space-y-2.5 py-1"></div>
 
-              <div class="flex justify-end pt-1">
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="switchView('qrcode')" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 transition">
+                  <i class="fa-solid fa-qrcode mr-1 text-red-600"></i>สร้าง QR เช็กชื่อ
+                </button>
                 <button type="button" onclick="switchView('attendance')" class="rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 transition">
                   ไปหน้าเช็กชื่อเข้าเรียน &rarr;
                 </button>
@@ -357,8 +435,8 @@
                 </button>
                 <button type="button" onclick="switchView('qrcode')" class="rounded-2xl border border-slate-200/80 hover:border-red-300 hover:bg-red-50/40 p-3.5 text-left transition">
                   <span class="text-xl block mb-1">📷</span>
-                  <span class="text-xs sm:text-sm font-bold text-slate-900 block">QR Code</span>
-                  <span class="text-[11px] text-slate-500">สแกนเช็กชื่อ</span>
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 block">QR Code เช็กชื่อ</span>
+                  <span class="text-[11px] text-slate-500">ให้นักเรียนสแกนยืนยัน</span>
                 </button>
                 <button type="button" onclick="switchView('gamification')" class="rounded-2xl border border-slate-200/80 hover:border-red-300 hover:bg-red-50/40 p-3.5 text-left transition">
                   <span class="text-xl block mb-1">🏆</span>
@@ -570,73 +648,69 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- MODULE 3: 📷 QR CODE                                  -->
+        <!-- MODULE 3: 📷 QR CODE (TEACHER GENERATOR + LIVE FEED)    -->
         <!-- ======================================================= -->
         <section id="view-qrcode" class="hidden fade-in space-y-5 no-print">
           <div class="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div class="flex items-center gap-3">
-                <button type="button" onclick="stopQrCamera(); switchView('home');" class="rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 px-3.5 py-2 text-xs font-bold text-red-700">
+                <button type="button" onclick="switchView('home')" class="rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 px-3.5 py-2 text-xs font-bold text-red-700">
                   &larr; Dashboard
                 </button>
                 <div>
-                  <h2 class="text-xl font-bold text-slate-900">📷 QR Code สแกนเช็กชื่อ</h2>
-                  <p class="text-xs text-slate-500">สร้าง QR Code ประจำห้อง เปิดกล้องสแกนจริง หรือจำลองการสแกนเช็กชื่อ (+20 XP)</p>
+                  <h2 class="text-xl font-bold text-slate-900">📷 สร้าง QR Code ให้นักเรียนสแกนเช็กชื่อ</h2>
+                  <p class="text-xs text-slate-500">เลือกห้องเรียนและวันที่เพื่อแสดง QR Code บนหน้าจอ เมื่อนักเรียนสแกนและกดยืนยันระบบจะบันทึกเข้าห้องและบังคับออกทันที</p>
                 </div>
               </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <!-- Left: QR Code Generator -->
+              <!-- Left: QR Code Display Card for Classroom Projection -->
               <div class="lg:col-span-5 rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col items-center text-center space-y-4">
                 <div class="w-full flex flex-col sm:flex-row gap-2">
-                  <select id="qr-room-select" onchange="populateQrStudentDropdown(); generateRoomQRCode();" class="room-select flex-1 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800"></select>
-                  <input type="date" id="qr-date-input" onchange="generateRoomQRCode()" class="rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" />
+                  <select id="qr-room-select" onchange="generateRoomQRCode(); renderQrLiveFeed();" class="room-select flex-1 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800"></select>
+                  <input type="date" id="qr-date-input" onchange="generateRoomQRCode(); renderQrLiveFeed();" class="rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" />
                 </div>
 
-                <div id="qrcode-canvas-box" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-center min-h-[212px]"></div>
+                <div id="qrcode-canvas-box" class="bg-white p-5 rounded-3xl border-2 border-red-100 shadow-sm flex flex-col items-center justify-center min-h-[240px]"></div>
 
-                <div>
-                  <p id="qr-caption-title" class="text-sm font-bold text-slate-900">QR เช็กชื่อห้อง ม.1/1</p>
-                  <p id="qr-caption-sub" class="text-xs text-slate-500 mt-0.5">รหัสอ้างอิงเช็กชื่อประจำวัน</p>
-                  <div class="mt-2.5 flex flex-wrap justify-center gap-2">
-                    <button type="button" onclick="copyQrDirectLink()" class="rounded-lg bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1 text-[11px] font-semibold text-slate-700">
-                      <i class="fa-solid fa-copy mr-1 text-red-600"></i>คัดลอกลิงก์ QR
-                    </button>
-                    <button type="button" onclick="openQrStudentCheckInModal()" class="rounded-lg bg-red-600 hover:bg-red-700 px-3 py-1 text-[11px] font-bold text-white">
-                      <i class="fa-solid fa-mobile-screen-button mr-1"></i>เปิดหน้าสแกนของนักเรียน
-                    </button>
-                  </div>
+                <div class="space-y-1">
+                  <p id="qr-caption-title" class="text-base font-bold text-slate-900">QR เช็กชื่อห้อง ม.1/1</p>
+                  <p id="qr-caption-sub" class="text-xs text-slate-500">ให้นักเรียนใช้กล้องมือถือสแกนเพื่อเลือกรายชื่อและกดยืนยัน</p>
+                </div>
+
+                <div class="w-full flex flex-col sm:flex-row gap-2 pt-1">
+                  <button type="button" onclick="copyQrDirectLink()" class="flex-1 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 px-3 py-2.5 text-xs font-bold text-slate-800 transition">
+                    <i class="fa-solid fa-copy mr-1 text-red-600"></i>คัดลอกลิงก์เช็กชื่อ
+                  </button>
+                  <button type="button" onclick="previewStudentQrPortal()" class="flex-1 rounded-xl bg-red-600 hover:bg-red-700 px-3 py-2.5 text-xs font-bold text-white shadow-xs transition">
+                    <i class="fa-solid fa-mobile-screen-button mr-1"></i>ทดลองเปิดหน้ามุมมองนักเรียน
+                  </button>
                 </div>
               </div>
 
-              <!-- Right: Live Camera Scanner & Quick Scan Simulation -->
-              <div class="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="text-sm font-bold text-slate-900">สแกนด้วยกล้อง / จำลองนักเรียนสแกนเช็กชื่อ</h3>
-                  <div class="flex gap-2">
-                    <button type="button" onclick="startQrCamera()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5">
-                      <i class="fa-solid fa-video mr-1"></i>เปิดกล้อง
-                    </button>
-                    <button type="button" onclick="stopQrCamera()" class="rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5">
-                      ปิดกล้อง
+              <!-- Right: Live Real-Time QR Check-In Feed -->
+              <div class="lg:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>รายการนักเรียนที่เช็กชื่อห้องนี้แล้ว (อัปเดตอัตโนมัติ)</span>
+                      </h3>
+                      <p id="qr-live-summary" class="text-xs text-slate-500 mt-0.5">เช็กชื่อแล้ว 0 / 0 คน</p>
+                    </div>
+                    <button type="button" onclick="syncCloudNow(false).then(() => renderQrLiveFeed())" class="rounded-xl bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700">
+                      <i class="fa-solid fa-rotate mr-1 text-red-600"></i>รีเฟรชรายการ
                     </button>
                   </div>
+
+                  <div id="qr-live-feed-list" class="max-h-72 overflow-y-auto space-y-2 pr-1"></div>
                 </div>
 
-                <div id="qr-reader" class="w-full min-h-[180px] rounded-xl bg-white border border-dashed border-slate-300 flex items-center justify-center overflow-hidden">
-                  <span class="text-xs text-slate-400">กด "เปิดกล้อง" เพื่อสแกน QR Code จริง หรือเลือกนักเรียนด้านล่างเพื่อจำลองการสแกน</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2">
-                  <select id="qr-student-select" class="sm:col-span-6 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800"></select>
-                  <select id="qr-status-select" class="sm:col-span-3 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800">
-                    <option value="มา">มา (+20 XP)</option>
-                    <option value="สาย">สาย (+10 XP)</option>
-                  </select>
-                  <button type="button" onclick="simulateQrCheckIn()" class="sm:col-span-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 px-3">
-                    สแกนเช็กชื่อ
-                  </button>
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 leading-relaxed">
+                  <strong><i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>การทำงานฝั่งนักเรียน:</strong>
+                  เมื่อนักเรียนสแกน QR Code ระบบจะเปิดหน้าเช็กชื่อเฉพาะของห้องเรียนนั้น (ซ่อนเมนูครูทั้งหมด) เมื่อนักเรียนค้นหาชื่อตัวเองและกด <strong>"ยืนยันว่ามาเข้าเรียน"</strong> ระบบจะบันทึกสถานะมาเรียน (+10 XP) ล็อกเครื่องไม่ให้กดซ้ำ และบังคับออกจากหน้าเช็กชื่อทันที
                 </div>
               </div>
             </div>
@@ -655,7 +729,7 @@
                 </button>
                 <div>
                   <h2 class="text-xl font-bold text-slate-900">🏆 Gamification • XP เหรียญ เลเวล และสุ่มเรียกชื่อ</h2>
-                  <p class="text-xs text-slate-500">มาเรียน +20 XP • สาย +10 XP • Mood Check +10 XP • เหรียญโบนัส/สุ่มเรียกชื่อ +30 XP</p>
+                  <p class="text-xs text-slate-500">มาเรียน +20 XP • สแกน QR +10 XP • สาย +10 XP • Mood Check +10 XP • โบนัส +30 XP</p>
                 </div>
               </div>
 
@@ -909,62 +983,6 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- STUDENT QR CHECK-IN MODAL                                 -->
-  <!-- ========================================================= -->
-  <div id="qr-student-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 fade-in">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <span class="text-[11px] font-bold text-red-600 uppercase">Student QR Check-In</span>
-          <h3 id="qr-modal-title" class="text-base font-bold text-slate-900">เช็กชื่อเข้าเรียนผ่าน QR Code</h3>
-        </div>
-        <button type="button" onclick="closeQrStudentCheckInModal()" class="text-slate-400 hover:text-slate-700 p-1">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
-      </div>
-
-      <form onsubmit="handleStudentQrSubmit(event)" class="space-y-3.5 text-xs">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">ห้องเรียน / วันที่</label>
-          <p id="qr-modal-meta" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 font-semibold text-slate-800">-</p>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">เลือกรายชื่อนักเรียน</label>
-          <select id="qr-modal-student" required class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2.5 text-xs font-semibold text-slate-900 focus:border-red-500 focus:bg-white focus:outline-none"></select>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">สถานะการเข้าเรียน</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="qr-modal-status" value="มา" checked class="peer sr-only" />
-              <div class="rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 p-2.5 text-center font-bold text-slate-700 peer-checked:text-emerald-800">
-                มาเรียน (+20 XP)
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="qr-modal-status" value="สาย" class="peer sr-only" />
-              <div class="rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 p-2.5 text-center font-bold text-slate-700 peer-checked:text-amber-800">
-                มาสาย (+10 XP)
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeQrStudentCheckInModal()" class="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700">
-            ยกเลิก
-          </button>
-          <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-700 px-5 py-2 font-bold text-white">
-            ยืนยันเช็กชื่อทันที
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
   <!-- PARENT REPORT PDF PREVIEW MODAL                           -->
   <!-- ========================================================= -->
   <div id="parent-pdf-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
@@ -990,6 +1008,7 @@
   <!-- ========================================================= -->
   <script>
     const STORAGE_KEY = 'my_classroom_full_v1';
+    const DEVICE_LOCK_PREFIX = 'my_classroom_qr_lock_v1__';
 
     const DEFAULT_ROOMS = [
       'ม.1/1', 'ม.1/2', 'ม.1/3',
@@ -1263,8 +1282,16 @@
       };
     }
 
-    let html5QrScanner = null;
+    // Declare timers & student QR state variables cleanly before loadAppState()
     let cloudSyncTimer = null;
+    let studentPortalCtx = {
+      room: '',
+      date: '',
+      sync: '',
+      roster: [],
+      selectedStudent: null,
+      isPreview: false
+    };
     let appState = loadAppState();
 
     function getSyncEndpoint(code) {
@@ -1278,6 +1305,9 @@
       appState.lastUpdatedAt = Date.now();
       saveAppState();
       syncCloudNow(true);
+      if (!document.getElementById('view-qrcode').classList.contains('hidden')) {
+        generateRoomQRCode();
+      }
     }
 
     function setSyncBadge(text, isOnline = true) {
@@ -1299,14 +1329,14 @@
         setSyncBadge('กำลังซิงก์...', true);
         if (pushLocal) {
           appState.lastUpdatedAt = Date.now();
-          saveAppState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(appState)
           });
           setSyncBadge('ซิงก์แล้ว', true);
-          return;
+          return true;
         }
 
         const res = await fetch(endpoint, { cache: 'no-store' });
@@ -1318,21 +1348,25 @@
             if (remoteTime > localTime) {
               const keepCode = appState.syncCode;
               appState = { ...remote, syncCode: remote.syncCode || keepCode };
-              saveAppState();
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
               refreshAllRoomDropdowns();
               updateHeroStats();
               if (!document.getElementById('view-home').classList.contains('hidden')) renderHomeStats();
               if (!document.getElementById('view-attendance').classList.contains('hidden')) renderAttendanceView();
+              if (!document.getElementById('view-qrcode').classList.contains('hidden')) renderQrLiveFeed();
               if (!document.getElementById('view-alerts').classList.contains('hidden')) renderAlertsView();
               if (!document.getElementById('view-reports').classList.contains('hidden')) renderReportsView();
             }
           }
           setSyncBadge('ออนไลน์', true);
+          return true;
         } else {
           setSyncBadge('ออฟไลน์ (Local)', false);
+          return false;
         }
       } catch (err) {
         setSyncBadge('ออฟไลน์ (Local)', false);
+        return false;
       }
     }
 
@@ -1347,7 +1381,7 @@
         console.error(e);
       }
       const fresh = createDefaultState();
-      saveAppState(fresh);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
       return fresh;
     }
 
@@ -1355,19 +1389,27 @@
       try {
         state.lastUpdatedAt = Date.now();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (typeof syncCloudNow === 'function') {
-          clearTimeout(cloudSyncTimer);
-          cloudSyncTimer = setTimeout(() => syncCloudNow(true), 400);
-        }
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => syncCloudNow(true), 300);
       } catch (e) {
         console.error(e);
       }
     }
 
     // =========================================================
-    // INITIALIZATION & NAVIGATION
+    // INITIALIZATION & MODE ROUTER (TEACHER VS STUDENT QR)
     // =========================================================
     document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const modeParam = urlParams.get('mode');
+
+      // Check if opened in Dedicated Student QR Check-In Mode
+      if (modeParam === 'student_checkin') {
+        initStudentQrPortal(urlParams);
+        return;
+      }
+
+      // Otherwise initialize full Teacher Dashboard
       const today = getTodayDateStr();
       const monthStr = getCurrentMonthStr();
 
@@ -1388,30 +1430,229 @@
       renderHomeStats();
       updateHeroStats();
 
-      const urlParams = new URLSearchParams(window.location.search);
-      const qrRoomParam = urlParams.get('qr_room');
-      const qrDateParam = urlParams.get('qr_date') || today;
-
       syncCloudNow(false).then(() => {
-        if (qrRoomParam && appState.rooms.includes(qrRoomParam)) {
-          switchView('qrcode');
-          document.getElementById('qr-room-select').value = qrRoomParam;
-          document.getElementById('qr-date-input').value = qrDateParam;
-          populateQrStudentDropdown();
-          generateRoomQRCode();
-          openQrStudentCheckInModal();
-        } else {
-          switchView('home');
-        }
+        switchView('home');
       });
 
-      setInterval(() => syncCloudNow(false), 12000);
+      // Auto-poll every 5 seconds so student QR check-ins show up live on teacher's iPad
+      setInterval(() => syncCloudNow(false), 5000);
     });
 
-    function switchView(viewName) {
-      if (viewName !== 'qrcode') {
-        stopQrCamera();
+    // =========================================================
+    // DEDICATED STUDENT QR CHECK-IN PORTAL LOGIC
+    // =========================================================
+    function decodeRosterPayloadFromHash() {
+      try {
+        const hash = window.location.hash || '';
+        const match = hash.match(/roster=([^&]+)/);
+        if (!match) return null;
+        const decodedJson = decodeURIComponent(escape(atob(decodeURIComponent(match[1]))));
+        const arr = JSON.parse(decodedJson);
+        if (Array.isArray(arr)) {
+          return arr.map(item => ({
+            no: item[0],
+            id: String(item[1]),
+            name: String(item[2])
+          }));
+        }
+      } catch (e) {
+        console.warn('Hash roster decode skipped:', e);
       }
+      return null;
+    }
+
+    async function initStudentQrPortal(urlParams, overrideOpts = null) {
+      // Completely hide teacher dashboard & sidebar so students only see check-in screen
+      document.getElementById('teacher-app-shell').classList.add('hidden');
+      document.getElementById('student-qr-portal').classList.remove('hidden');
+
+      const today = getTodayDateStr();
+      const room = overrideOpts?.room || urlParams.get('room') || appState.rooms[0] || 'ม.1/1';
+      const dateStr = overrideOpts?.date || urlParams.get('date') || today;
+      const syncCode = overrideOpts?.sync || urlParams.get('sync') || appState.syncCode || 'MYCLASS-M1-M3';
+      const isPreview = Boolean(overrideOpts?.isPreview);
+
+      appState.syncCode = syncCode;
+
+      // Pull latest cloud data so roster & existing check-ins are up to date
+      await syncCloudNow(false);
+
+      // Resolve roster from synced state, URL hash fallback, or default rosters
+      const hashRoster = decodeRosterPayloadFromHash();
+      const roster = (appState.rostersByRoom && appState.rostersByRoom[room] && appState.rostersByRoom[room].length)
+        ? appState.rostersByRoom[room]
+        : (hashRoster && hashRoster.length ? hashRoster : (DEFAULT_ROSTERS[room] || []));
+
+      studentPortalCtx = {
+        room,
+        date: dateStr,
+        sync: syncCode,
+        roster,
+        selectedStudent: null,
+        isPreview
+      };
+
+      document.getElementById('sqp-room-badge').textContent = `ห้องเรียน ${room}`;
+      document.getElementById('sqp-date-text').textContent = formatThaiFullDateInfo(dateStr).fullText;
+
+      // Check if this phone/device already checked in for this room & date (prevent double check-in for friends)
+      const lockKey = `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}`;
+      const existingLockRaw = !isPreview ? localStorage.getItem(lockKey) : null;
+      if (existingLockRaw) {
+        try {
+          const lockInfo = JSON.parse(existingLockRaw);
+          showStudentLockedScreen(lockInfo.studentName, lockInfo.studentNo, lockInfo.time, room, dateStr, true);
+          return;
+        } catch (_) {}
+      }
+
+      renderStudentQrRosterList();
+    }
+
+    function renderStudentQrRosterList() {
+      const listEl = document.getElementById('sqp-roster-list');
+      const query = (document.getElementById('sqp-search-input').value || '').trim().toLowerCase();
+      const { room, date, roster, selectedStudent } = studentPortalCtx;
+      const key = `${date}__${room}`;
+      const dayRecord = (appState.attendanceRecords && appState.attendanceRecords[key]) || {};
+
+      const filtered = roster.filter(st => {
+        if (!query) return true;
+        return String(st.no).includes(query) || st.name.toLowerCase().includes(query) || String(st.id).includes(query);
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">ไม่พบรายชื่อนักเรียนที่ค้นหา</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(st => {
+        const entry = normalizeAttendanceEntry(dayRecord[st.id]);
+        const alreadyChecked = entry && entry.status === 'มา';
+        const isSelected = selectedStudent && String(selectedStudent.id) === String(st.id);
+
+        if (alreadyChecked) {
+          return `
+            <div class="flex items-center justify-between rounded-2xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-xs opacity-75">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-xl bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">${st.no}</span>
+                <span class="font-semibold text-slate-600 truncate">${escapeHtml(st.name)}</span>
+              </div>
+              <span class="rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px] px-2.5 py-0.5 shrink-0">
+                <i class="fa-solid fa-check mr-1"></i>เช็กชื่อแล้ว
+              </span>
+            </div>
+          `;
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="selectStudentInQrPortal('${escapeAttr(st.id)}')"
+            class="w-full flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left text-xs transition ${
+              isSelected
+                ? 'bg-red-50 border-red-500 ring-2 ring-red-200'
+                : 'bg-white hover:bg-red-50/40 border-slate-200'
+            }"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-xl ${isSelected ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700'} font-bold flex items-center justify-center shrink-0">${st.no}</span>
+              <span class="font-semibold text-slate-900 truncate">${escapeHtml(st.name)}</span>
+            </div>
+            <span class="text-[11px] font-semibold ${isSelected ? 'text-red-600' : 'text-slate-400'} shrink-0">
+              ${isSelected ? 'เลือกแล้ว ✓' : 'แตะเลือก'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectStudentInQrPortal(studentId) {
+      const st = studentPortalCtx.roster.find(s => String(s.id) === String(studentId));
+      if (!st) return;
+      studentPortalCtx.selectedStudent = st;
+      renderStudentQrRosterList();
+
+      const confirmBox = document.getElementById('sqp-confirm-box');
+      confirmBox.classList.remove('hidden');
+      document.getElementById('sqp-selected-name').textContent = `เลขที่ ${st.no} ${st.name}`;
+    }
+
+    async function confirmStudentQrAttendance() {
+      const st = studentPortalCtx.selectedStudent;
+      if (!st) return;
+
+      const btn = document.getElementById('sqp-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังบันทึกและออกจากระบบ...</span>`;
+
+      const { room, date, sync, isPreview } = studentPortalCtx;
+      const nowTime = getCurrentTimeStr();
+
+      // Pull fresh state first so we don't overwrite concurrent student check-ins
+      await syncCloudNow(false);
+
+      const key = `${date}__${room}`;
+      if (!appState.attendanceRecords[key]) appState.attendanceRecords[key] = {};
+      appState.attendanceRecords[key][st.id] = {
+        status: 'มา',
+        time: nowTime,
+        reason: 'สแกน QR Code เช็กชื่อ'
+      };
+
+      const xpKey = `${room}__${st.id}`;
+      appState.bonusXP[xpKey] = (appState.bonusXP[xpKey] || 0) + 10;
+
+      // Push immediately to cloud & localStorage
+      await syncCloudNow(true);
+
+      // Lock this device for this room & date so it cannot be reused to check in for friends
+      if (!isPreview) {
+        const lockKey = `${DEVICE_LOCK_PREFIX}${sync}__${date}__${room}`;
+        localStorage.setItem(lockKey, JSON.stringify({
+          studentId: st.id,
+          studentNo: st.no,
+          studentName: st.name,
+          time: nowTime
+        }));
+      }
+
+      // Immediately transition to locked screen and attempt automatic exit
+      showStudentLockedScreen(st.name, st.no, nowTime, room, date, false);
+
+      setTimeout(() => {
+        try { window.close(); } catch (_) {}
+      }, 900);
+    }
+
+    function showStudentLockedScreen(studentName, studentNo, timeStr, room, dateStr, wasAlreadyLocked) {
+      document.getElementById('sqp-checkin-body').classList.add('hidden');
+      document.getElementById('sqp-locked-body').classList.remove('hidden');
+
+      document.getElementById('sqp-locked-title').textContent = wasAlreadyLocked
+        ? 'อุปกรณ์นี้เช็กชื่อเข้าเรียนไปแล้ว'
+        : 'ยืนยันมาเข้าเรียนสำเร็จ! (+10 XP)';
+
+      document.getElementById('sqp-locked-desc').textContent = wasAlreadyLocked
+        ? 'ระบบล็อกการเช็กชื่อซ้ำบนอุปกรณ์เครื่องนี้เรียบร้อยแล้ว'
+        : 'บันทึกข้อมูลส่งถึงคุณครูภัสอร สมการ เรียบร้อยแล้ว ระบบกำลังปิดหน้าเช็กชื่อทันที';
+
+      document.getElementById('sqp-locked-receipt').innerHTML = `
+        <p><strong>นักเรียน:</strong> เลขที่ ${escapeHtml(studentNo)} ${escapeHtml(studentName)}</p>
+        <p><strong>ห้องเรียน:</strong> ${escapeHtml(room)} • <strong>สถานะ:</strong> <span class="text-emerald-700 font-bold">มาเรียน</span></p>
+        <p><strong>เวลาบันทึก:</strong> ${escapeHtml(timeStr)} (${escapeHtml(formatThaiFullDateInfo(dateStr).fullText)})</p>
+      `;
+
+      // Replace browser history state so pressing Back cannot re-enter the check-in form
+      try {
+        window.history.replaceState(null, '', window.location.pathname);
+      } catch (_) {}
+    }
+
+    // =========================================================
+    // TEACHER NAVIGATION & UI CONTROLS
+    // =========================================================
+    function switchView(viewName) {
       toggleMobileSidebar(false);
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1437,7 +1678,7 @@
       if (viewName === 'home') renderHomeStats();
       else if (viewName === 'rooms') renderRoomsView();
       else if (viewName === 'attendance') renderAttendanceView();
-      else if (viewName === 'qrcode') { populateQrStudentDropdown(); generateRoomQRCode(); }
+      else if (viewName === 'qrcode') { generateRoomQRCode(); renderQrLiveFeed(); }
       else if (viewName === 'gamification') renderGamificationView();
       else if (viewName === 'dashboard') renderDashboardView();
       else if (viewName === 'mood') { populateMoodStudentDropdown(); renderMoodLogs(); }
@@ -2025,14 +2266,20 @@
     }
 
     // =========================================================
-    // MODULE 3: QR CODE (GENERATE + LIVE CAMERA + SIMULATE)
+    // MODULE 3: TEACHER QR CODE GENERATOR & LIVE FEED
     // =========================================================
-    function populateQrStudentDropdown() {
-      const room = document.getElementById('qr-room-select').value || appState.rooms[0];
+    function buildStudentCheckInUrl(room, dateStr) {
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      const syncCode = appState.syncCode || 'MYCLASS-M1-M3';
       const roster = appState.rostersByRoom[room] || [];
-      document.getElementById('qr-student-select').innerHTML = roster.length
-        ? roster.map(s => `<option value="${escapeAttr(s.id)}">เลขที่ ${s.no} - ${escapeHtml(s.name)}</option>`).join('')
-        : `<option value="">ไม่มีนักเรียนในห้องนี้</option>`;
+      const compactRoster = roster.map(s => [s.no, s.id, s.name]);
+      let encodedHash = '';
+      try {
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compactRoster))));
+        encodedHash = `#roster=${encodeURIComponent(b64)}`;
+      } catch (_) {}
+
+      return `${baseUrl}?mode=student_checkin&sync=${encodeURIComponent(syncCode)}&room=${encodeURIComponent(room)}&date=${encodeURIComponent(dateStr)}${encodedHash}`;
     }
 
     function generateRoomQRCode() {
@@ -2043,22 +2290,19 @@
       box.innerHTML = '';
 
       document.getElementById('qr-caption-title').textContent = `QR เช็กชื่อห้อง ${room}`;
-      document.getElementById('qr-caption-sub').textContent = `ประจำวันที่ ${formatThaiFullDateInfo(dateStr).fullText}`;
+      document.getElementById('qr-caption-sub').textContent = `ประจำ${formatThaiFullDateInfo(dateStr).fullText}`;
 
-      const baseUrl = window.location.href.split('?')[0];
-      const qrPayload = baseUrl.startsWith('http')
-        ? `${baseUrl}?qr_room=${encodeURIComponent(room)}&qr_date=${encodeURIComponent(dateStr)}`
-        : `MYCLASSROOM|${room}|${dateStr}`;
+      const qrPayloadUrl = buildStudentCheckInUrl(room, dateStr);
 
-      // พยายามสร้าง QR Code ด้วยไลบรารี QRCode ก่อน หากไม่พร้อมหรือเกิดข้อผิดพลาดให้วาด QR Code แบบ Matrix สำรองทันที
       try {
         if (typeof window.QRCode === 'function') {
           new window.QRCode(box, {
-            text: qrPayload,
-            width: 176,
-            height: 176,
+            text: qrPayloadUrl,
+            width: 204,
+            height: 204,
             colorDark: '#0f172a',
-            colorLight: '#ffffff'
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.L : 1
           });
           return;
         }
@@ -2066,12 +2310,11 @@
         console.warn('QRCode library fallback triggered:', err);
       }
 
-      renderFallbackMatrixQR(box, qrPayload, room, dateStr);
+      renderFallbackMatrixQR(box, qrPayloadUrl, room, dateStr);
     }
 
     function renderFallbackMatrixQR(container, payloadText, room, dateStr) {
-      // สร้างกริด QR Matrix แบบ determinative จากข้อมูลห้องและวันที่ เพื่อให้มีภาพ QR Code แสดงผลชัดเจนเสมอ
-      const size = 21;
+      const size = 25;
       const cellPx = 8;
       const canvas = document.createElement('canvas');
       canvas.width = size * cellPx;
@@ -2090,11 +2333,7 @@
       }
 
       const isFinder = (r, c) => {
-        const boxes = [
-          [0, 0],
-          [0, size - 7],
-          [size - 7, 0]
-        ];
+        const boxes = [[0, 0], [0, size - 7], [size - 7, 0]];
         return boxes.some(([br, bc]) => {
           if (r < br || r >= br + 7 || c < bc || c >= bc + 7) return false;
           const lr = r - br;
@@ -2104,11 +2343,7 @@
       };
 
       const isFinderBorder = (r, c) => {
-        const boxes = [
-          [0, 0],
-          [0, size - 7],
-          [size - 7, 0]
-        ];
+        const boxes = [[0, 0], [0, size - 7], [size - 7, 0]];
         return boxes.some(([br, bc]) => r >= br && r < br + 7 && c >= bc && c < bc + 7);
       };
 
@@ -2135,141 +2370,73 @@
       container.appendChild(badge);
     }
 
-    function getQrDirectUrl() {
+    function copyQrDirectLink() {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
-      const baseUrl = window.location.href.split('?')[0];
-      return `${baseUrl}?qr_room=${encodeURIComponent(room)}&qr_date=${encodeURIComponent(dateStr)}`;
-    }
-
-    function copyQrDirectLink() {
-      const url = getQrDirectUrl();
+      const url = buildStudentCheckInUrl(room, dateStr);
       const ta = document.createElement('textarea');
       ta.value = url;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('คัดลอกลิงก์ QR สำหรับนักเรียนเรียบร้อยแล้ว');
+      showToast(`คัดลอกลิงก์เช็กชื่อห้อง ${room} เรียบร้อยแล้ว`);
     }
 
-    function openQrStudentCheckInModal() {
+    function previewStudentQrPortal() {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
-      const roster = appState.rostersByRoom[room] || [];
-      if (!roster.length) {
-        showToast('ไม่มีรายชื่อนักเรียนในห้องนี้', true);
-        return;
-      }
-      document.getElementById('qr-modal-title').textContent = `เช็กชื่อผ่าน QR • ห้อง ${room}`;
-      document.getElementById('qr-modal-meta').textContent = `ห้อง ${room} • ${formatThaiFullDateInfo(dateStr).fullText}`;
-      document.getElementById('qr-modal-student').innerHTML = roster.map(s =>
-        `<option value="${escapeAttr(s.id)}">เลขที่ ${s.no} - ${escapeHtml(s.name)}</option>`
-      ).join('');
-      document.getElementById('qr-student-modal').classList.remove('hidden');
-    }
-
-    function closeQrStudentCheckInModal() {
-      document.getElementById('qr-student-modal').classList.add('hidden');
-    }
-
-    function handleStudentQrSubmit(e) {
-      e.preventDefault();
-      const room = document.getElementById('qr-room-select').value || appState.rooms[0];
-      const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
-      const sid = document.getElementById('qr-modal-student').value;
-      const status = document.querySelector('input[name="qr-modal-status"]:checked').value;
-      if (!sid) return;
-
-      const xpGain = status === 'มา' ? 20 : 10;
-      recordAttendanceWithBonus(room, dateStr, sid, status, xpGain);
-      const st = (appState.rostersByRoom[room] || []).find(s => String(s.id) === String(sid));
-      closeQrStudentCheckInModal();
-      showToast(`เช็กชื่อสำเร็จ: ${st ? st.name : sid} (${status}) +${xpGain} XP`);
-    }
-
-    function startQrCamera() {
-      const readerEl = document.getElementById('qr-reader');
-      if (typeof Html5Qrcode === 'undefined') {
-        showToast('ไม่พบไลบรารีกล้องสแกน QR Code', true);
-        return;
-      }
-      stopQrCamera().then(() => {
-        readerEl.innerHTML = '';
-        html5QrScanner = new Html5Qrcode('qr-reader');
-        html5QrScanner.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 200, height: 200 } },
-          (decodedText) => {
-            let targetRoom = document.getElementById('qr-room-select').value || appState.rooms[0];
-            let targetDate = document.getElementById('qr-date-input').value || getTodayDateStr();
-
-            try {
-              if (decodedText.startsWith('http')) {
-                const parsedUrl = new URL(decodedText);
-                const rParam = parsedUrl.searchParams.get('qr_room');
-                const dParam = parsedUrl.searchParams.get('qr_date');
-                if (rParam && appState.rooms.includes(rParam)) targetRoom = rParam;
-                if (dParam) targetDate = dParam;
-              } else if (decodedText.startsWith('MYCLASSROOM|')) {
-                const parts = decodedText.split('|');
-                if (parts[1] && appState.rooms.includes(parts[1])) targetRoom = parts[1];
-                if (parts[2]) targetDate = parts[2];
-              }
-            } catch (_) {}
-
-            const sid = document.getElementById('qr-student-select').value;
-            if (sid) {
-              recordAttendanceWithBonus(targetRoom, targetDate, sid, 'มา', 20);
-              showToast(`สแกน QR ห้อง ${targetRoom} สำเร็จ! +20 XP`);
-            }
-          },
-          () => {}
-        ).catch(() => {
-          readerEl.innerHTML = `<span class="text-xs text-slate-500 p-4">ไม่สามารถเปิดกล้องได้บนอุปกรณ์นี้ สามารถใช้ "เปิดหน้าสแกนของนักเรียน" หรือ "จำลองการสแกน" ด้านล่างได้เลยครับ</span>`;
-        });
+      const syncCode = appState.syncCode || 'MYCLASS-M1-M3';
+      initStudentQrPortal(new URLSearchParams(), {
+        room,
+        date: dateStr,
+        sync: syncCode,
+        isPreview: true
       });
     }
 
-    function stopQrCamera() {
-      if (html5QrScanner) {
-        return html5QrScanner.stop().then(() => {
-          html5QrScanner.clear();
-          html5QrScanner = null;
-        }).catch(() => {
-          html5QrScanner = null;
-        });
-      }
-      return Promise.resolve();
-    }
-
-    function simulateQrCheckIn() {
+    function renderQrLiveFeed() {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
-      const sid = document.getElementById('qr-student-select').value;
-      const status = document.getElementById('qr-status-select').value;
-      if (!sid) {
-        showToast('กรุณาเลือกนักเรียนก่อน', true);
+      const roster = appState.rostersByRoom[room] || [];
+      const key = `${dateStr}__${room}`;
+      const dayRecord = appState.attendanceRecords[key] || {};
+
+      const checkedStudents = [];
+      roster.forEach(st => {
+        const entry = normalizeAttendanceEntry(dayRecord[st.id]);
+        if (entry && entry.status === 'มา') {
+          checkedStudents.push({ ...st, ...entry });
+        }
+      });
+
+      const summaryEl = document.getElementById('qr-live-summary');
+      if (summaryEl) {
+        summaryEl.textContent = `ห้อง ${room} • มาเข้าเรียนแล้ว ${checkedStudents.length} / ${roster.length} คน`;
+      }
+
+      const listEl = document.getElementById('qr-live-feed-list');
+      if (!listEl) return;
+
+      if (!checkedStudents.length) {
+        listEl.innerHTML = `<div class="rounded-xl bg-white border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400">ยังไม่มีนักเรียนสแกนเช็กชื่อในวันที่เลือก</div>`;
         return;
       }
-      const xpGain = status === 'มา' ? 20 : 10;
-      recordAttendanceWithBonus(room, dateStr, sid, status, xpGain);
-      const st = (appState.rostersByRoom[room] || []).find(s => String(s.id) === String(sid));
-      showToast(`เช็กชื่อผ่าน QR: ${st ? st.name : sid} (${status}) +${xpGain} XP`);
-    }
 
-    function recordAttendanceWithBonus(room, dateStr, studentId, status, xpAmount) {
-      const key = `${dateStr}__${room}`;
-      if (!appState.attendanceRecords[key]) appState.attendanceRecords[key] = {};
-      appState.attendanceRecords[key][studentId] = {
-        status,
-        time: getCurrentTimeStr(),
-        reason: 'เช็กชื่อผ่าน QR Code'
-      };
-      const xpKey = `${room}__${studentId}`;
-      appState.bonusXP[xpKey] = (appState.bonusXP[xpKey] || 0) + xpAmount;
-      saveAppState();
-      updateHeroStats();
+      listEl.innerHTML = checkedStudents.map(st => `
+        <div class="flex items-center justify-between rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0">${st.no}</span>
+            <div class="truncate">
+              <p class="font-semibold text-slate-900 truncate">${escapeHtml(st.name)}</p>
+              <p class="text-[10px] text-slate-400">เวลา ${escapeHtml(st.time)} ${st.reason ? `• ${escapeHtml(st.reason)}` : ''}</p>
+            </div>
+          </div>
+          <span class="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] px-2.5 py-0.5 shrink-0">
+            มาเรียน ✓
+          </span>
+        </div>
+      `).join('');
     }
 
     // =========================================================
@@ -2731,7 +2898,6 @@
         csv += `${st.no},"${st.id}","${st.name}"${dayVals.length ? ',' + dayVals.join(',') : ''},${p},${a},${l},${lv}\n`;
       });
 
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       triggerCrossDeviceDownload('\uFEFF' + csv, 'text/csv;charset=utf-8;', `รายงานการเข้าเรียน_${room}_${monthStr}.csv`);
       showToast('ส่งออกไฟล์ Excel (.csv) เรียบร้อยแล้ว');
     }
@@ -2799,6 +2965,12 @@
             ${rowsHtml || `<tr><td colspan="4" class="py-4 text-center border border-slate-200 text-slate-400">ไม่มีบันทึกการเข้าเรียนในเดือนนี้</td></tr>`}
           </tbody>
         </table>
+        <div class="pt-6 flex justify-end text-xs">
+          <div class="text-center space-y-1">
+            <p>ลงชื่อ .................................................... คุณครูผู้สอน</p>
+            <p class="font-bold text-slate-900">( คุณครูภัสอร สมการ )</p>
+          </div>
+        </div>
       `;
 
       document.getElementById('parent-pdf-modal').classList.remove('hidden');
