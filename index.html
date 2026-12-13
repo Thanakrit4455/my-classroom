@@ -106,6 +106,9 @@
         </div>
         <h1 class="text-lg font-bold tracking-tight">ระบบเช็กชื่อเข้าเรียน (QR Check-In)</h1>
         <p id="sqp-teacher-label" class="text-xs text-red-100">คุณครูภัสอร สมการ</p>
+        <div class="pt-1">
+          <span id="sqp-cloud-badge" class="inline-block rounded-full bg-white/15 text-[10px] font-semibold px-2.5 py-0.5">กำลังเชื่อมต่อ...</span>
+        </div>
       </div>
 
       <!-- Step 1: Student Selection & Confirm -->
@@ -166,6 +169,13 @@
         <p class="text-[11px] text-rose-600 font-semibold">
           <i class="fa-solid fa-lock mr-1"></i>ระบบปิดการเช็กชื่อบนอุปกรณ์นี้แล้ว สามารถปิดหน้าต่างเบราว์เซอร์ได้ทันที
         </p>
+        <button
+          type="button"
+          onclick="forceExitStudentPortal()"
+          class="w-full rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 px-4 transition"
+        >
+          ออกจากหน้าเช็กชื่อ
+        </button>
       </div>
     </div>
   </div>
@@ -307,7 +317,7 @@
             </div>
             <div class="hidden sm:block leading-tight">
               <p class="text-xs font-bold text-slate-900">คุณครูภัสอร สมการ</p>
-              <p class="text-[10px] text-slate-500"></p>
+              <p class="text-[10px] text-slate-500">Smart Classroom</p>
             </div>
           </div>
         </div>
@@ -493,7 +503,7 @@
                 </button>
                 <div>
                   <h2 class="text-xl font-bold text-slate-900">🏫 ห้องเรียนและรายชื่อนักเรียน</h2>
-                  <p class="text-xs text-slate-500">สร้างหรือลบห้องเรียน เพิ่มหรือลบรายชื่อนักเรียน และสำรองข้อมูล JSON</p>
+                  <p class="text-xs text-slate-500">สร้างหรือลบห้องเรียน เพิ่มหรือลบรายชื่อนักเรียน ล้างข้อมูล และสำรองข้อมูล JSON</p>
                 </div>
               </div>
 
@@ -505,9 +515,6 @@
                   <i class="fa-solid fa-upload mr-1 text-red-600"></i>นำเข้าข้อมูล
                   <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
                 </label>
-                <button type="button" onclick="resetDemoData()" class="rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700">
-                  <i class="fa-solid fa-rotate-left mr-1"></i>รีเซ็ตข้อมูลเริ่มต้น
-                </button>
               </div>
             </div>
 
@@ -533,11 +540,16 @@
             <div class="space-y-3 border-t border-slate-200 pt-5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-sm font-bold text-red-700">2. เพิ่ม / ลบรายชื่อนักเรียนในห้อง</h3>
-                <select
-                  id="manage-roster-room-select"
-                  onchange="renderManageRosterList()"
-                  class="room-select rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-red-500 focus:outline-none"
-                ></select>
+                <div class="flex items-center gap-2">
+                  <select
+                    id="manage-roster-room-select"
+                    onchange="renderManageRosterList()"
+                    class="room-select rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-red-500 focus:outline-none"
+                  ></select>
+                  <button type="button" onclick="clearAllStudentsInSelectedRoom()" class="rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700">
+                    <i class="fa-solid fa-user-xmark mr-1"></i>ลบรายชื่อทั้งห้อง
+                  </button>
+                </div>
               </div>
 
               <form onsubmit="handleAddStudentToRoom(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
@@ -550,6 +562,22 @@
               </form>
 
               <div id="manage-roster-list" class="max-h-72 overflow-y-auto space-y-1.5 pt-1 pr-1"></div>
+            </div>
+
+            <!-- 3. Clear / Reset Data Controls -->
+            <div class="space-y-3 border-t border-slate-200 pt-5">
+              <h3 class="text-sm font-bold text-rose-700">3. ล้างข้อมูล / รีเซ็ตระบบ</h3>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="clearAllAttendanceHistory()" class="rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3.5 py-2 text-xs font-bold text-amber-900">
+                  <i class="fa-solid fa-eraser mr-1.5"></i>ล้างประวัติการเช็กชื่อทั้งหมด
+                </button>
+                <button type="button" onclick="clearAllGamificationAndMood()" class="rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3.5 py-2 text-xs font-bold text-amber-900">
+                  <i class="fa-solid fa-broom mr-1.5"></i>ล้างคะแนน XP และ Mood Check
+                </button>
+                <button type="button" onclick="resetDemoData()" class="rounded-xl bg-rose-600 hover:bg-rose-700 px-3.5 py-2 text-xs font-bold text-white">
+                  <i class="fa-solid fa-rotate-left mr-1.5"></i>รีเซ็ตค่าทุกอย่างเป็นค่าเริ่มต้น
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -696,7 +724,7 @@
                     <div>
                       <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>รายการนักเรียนที่เช็กชื่อห้องนี้แล้ว (อัปเดตอัตโนมัติ)</span>
+                        <span>รายการนักเรียนที่เช็กชื่อห้องนี้แล้ว (อัปเดตเรียลไทม์)</span>
                       </h3>
                       <p id="qr-live-summary" class="text-xs text-slate-500 mt-0.5">เช็กชื่อแล้ว 0 / 0 คน</p>
                     </div>
@@ -710,7 +738,7 @@
 
                 <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 leading-relaxed">
                   <strong><i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>การทำงานฝั่งนักเรียน:</strong>
-                  เมื่อนักเรียนสแกน QR Code ระบบจะเปิดหน้าเช็กชื่อเฉพาะของห้องเรียนนั้น (ซ่อนเมนูครูทั้งหมด) เมื่อนักเรียนค้นหาชื่อตัวเองและกด <strong>"ยืนยันว่ามาเข้าเรียน"</strong> ระบบจะบันทึกสถานะมาเรียน (+10 XP) ล็อกเครื่องไม่ให้กดซ้ำ และบังคับออกจากหน้าเช็กชื่อทันที
+                  เมื่อนักเรียนสแกน QR Code ระบบจะเปิดหน้าเช็กชื่อเฉพาะของห้องเรียนนั้น (ซ่อนเมนูครูทั้งหมด) เมื่อนักเรียนค้นหาชื่อตัวเองและกด <strong>"ยืนยันว่ามาเข้าเรียน"</strong> ระบบจะบันทึกสถานะมาเรียน (+10 XP) ซิงก์ขึ้น Firebase ทันที ล็อกเครื่องไม่ให้กดซ้ำ และบังคับออกจากหน้าเช็กชื่อทันที
                 </div>
               </div>
             </div>
@@ -1004,9 +1032,25 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- APPLICATION JAVASCRIPT                                    -->
+  <!-- FIREBASE REAL-TIME SDK + APPLICATION JAVASCRIPT           -->
   <!-- ========================================================= -->
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCQiqxxAKKAGfKaPXTf8CG2Iw711X69eWM",
+      authDomain: "my-classroom-workspaces.firebaseapp.com",
+      projectId: "my-classroom-workspaces",
+      storageBucket: "my-classroom-workspaces.firebasestorage.app",
+      messagingSenderId: "794735329612",
+      appId: "1:794735329612:web:6b09ab996fc5c2674e4fe9",
+      measurementId: "G-D53VMV5RE1"
+    };
+
+    const firebaseApp = initializeApp(FIREBASE_CONFIG);
+    const firestoreDb = getFirestore(firebaseApp);
+
     const STORAGE_KEY = 'my_classroom_full_v1';
     const DEVICE_LOCK_PREFIX = 'my_classroom_qr_lock_v1__';
 
@@ -1282,8 +1326,11 @@
       };
     }
 
-    // Declare timers & student QR state variables cleanly before loadAppState()
     let cloudSyncTimer = null;
+    let firestoreUnsubscribe = null;
+    let isApplyingRemoteSnapshot = false;
+    let isStudentPortalActive = false;
+
     let studentPortalCtx = {
       room: '',
       date: '',
@@ -1294,81 +1341,149 @@
     };
     let appState = loadAppState();
 
-    function getSyncEndpoint(code) {
-      const cleanCode = encodeURIComponent((code || appState.syncCode || 'MYCLASS-M1-M3').trim());
-      return `https://kvdb.io/api/v1/MYCLASSROOM_SYNC_${cleanCode}`;
-    }
-
-    function updateCloudSyncCode(newCode) {
-      const clean = (newCode || '').trim() || 'MYCLASS-M1-M3';
-      appState.syncCode = clean;
-      appState.lastUpdatedAt = Date.now();
-      saveAppState();
-      syncCloudNow(true);
-      if (!document.getElementById('view-qrcode').classList.contains('hidden')) {
-        generateRoomQRCode();
-      }
+    // =========================================================
+    // FIREBASE CLOUD FIRESTORE REAL-TIME SYNC ENGINE
+    // =========================================================
+    function getFirestoreWorkspaceDocRef(code) {
+      const cleanCode = (code || appState.syncCode || 'MYCLASS-M1-M3').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      return doc(firestoreDb, 'my_classroom_workspaces', cleanCode || 'MYCLASS-M1-M3');
     }
 
     function setSyncBadge(text, isOnline = true) {
       const el = document.getElementById('cloud-sync-status');
-      if (!el) return;
-      el.textContent = text;
-      el.className = isOnline
-        ? 'text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded'
-        : 'text-[10px] font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded';
+      if (el) {
+        el.textContent = text;
+        el.className = isOnline
+          ? 'text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded'
+          : 'text-[10px] font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded';
+      }
+      const stuEl = document.getElementById('sqp-cloud-badge');
+      if (stuEl) {
+        stuEl.textContent = isOnline ? `🟢 ${text}` : `🟡 ${text}`;
+      }
     }
 
-    async function syncCloudNow(pushLocal = false) {
+    function refreshActiveTeacherView() {
+      refreshAllRoomDropdowns();
+      updateHeroStats();
+      if (!document.getElementById('view-home').classList.contains('hidden')) renderHomeStats();
+      if (!document.getElementById('view-rooms').classList.contains('hidden')) renderRoomsView();
+      if (!document.getElementById('view-attendance').classList.contains('hidden')) window.renderAttendanceView();
+      if (!document.getElementById('view-qrcode').classList.contains('hidden')) window.renderQrLiveFeed();
+      if (!document.getElementById('view-gamification').classList.contains('hidden')) window.renderGamificationView();
+      if (!document.getElementById('view-dashboard').classList.contains('hidden')) renderDashboardView();
+      if (!document.getElementById('view-mood').classList.contains('hidden')) renderMoodLogs();
+      if (!document.getElementById('view-schedule').classList.contains('hidden')) renderScheduleView();
+      if (!document.getElementById('view-alerts').classList.contains('hidden')) renderAlertsView();
+      if (!document.getElementById('view-reports').classList.contains('hidden')) window.renderReportsView();
+    }
+
+    function startFirestoreRealtimeListener() {
+      if (firestoreUnsubscribe) {
+        firestoreUnsubscribe();
+        firestoreUnsubscribe = null;
+      }
+
       const codeInput = document.getElementById('cloud-sync-code');
       if (codeInput && !codeInput.value) {
         codeInput.value = appState.syncCode || 'MYCLASS-M1-M3';
       }
-      const endpoint = getSyncEndpoint(appState.syncCode);
+
+      const docRef = getFirestoreWorkspaceDocRef(appState.syncCode);
+      setSyncBadge('กำลังเชื่อมต่อ...', true);
+
+      firestoreUnsubscribe = onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data && data.stateJson) {
+            try {
+              const remote = JSON.parse(data.stateJson);
+              if (remote && Array.isArray(remote.rooms)) {
+                const keepCode = appState.syncCode;
+                isApplyingRemoteSnapshot = true;
+                appState = { ...remote, syncCode: keepCode };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+                if (isStudentPortalActive) {
+                  if (appState.rostersByRoom && appState.rostersByRoom[studentPortalCtx.room]) {
+                    studentPortalCtx.roster = appState.rostersByRoom[studentPortalCtx.room];
+                  }
+                  window.renderStudentQrRosterList();
+                } else {
+                  refreshActiveTeacherView();
+                }
+                isApplyingRemoteSnapshot = false;
+              }
+            } catch (parseErr) {
+              console.error('Error parsing Firestore snapshot:', parseErr);
+              isApplyingRemoteSnapshot = false;
+            }
+          }
+          setSyncBadge('ออนไลน์ (Firebase)', true);
+        } else {
+          if (!isStudentPortalActive) {
+            window.syncCloudNow(true);
+          } else {
+            setSyncBadge('ออนไลน์ (Firebase)', true);
+          }
+        }
+      }, (err) => {
+        console.error('Firestore listener error:', err);
+        setSyncBadge('ออฟไลน์ (ตรวจ Rules)', false);
+      });
+    }
+
+    window.updateCloudSyncCode = function (newCode) {
+      const clean = (newCode || '').trim() || 'MYCLASS-M1-M3';
+      appState.syncCode = clean;
+      appState.lastUpdatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      startFirestoreRealtimeListener();
+      if (!document.getElementById('view-qrcode').classList.contains('hidden')) {
+        window.generateRoomQRCode();
+      }
+      showToast(`เปลี่ยนรหัสห้องซิงก์เป็น ${clean}`);
+    };
+
+    window.syncCloudNow = async function (pushLocal = false) {
+      const codeInput = document.getElementById('cloud-sync-code');
+      if (codeInput && !codeInput.value) {
+        codeInput.value = appState.syncCode || 'MYCLASS-M1-M3';
+      }
+      const docRef = getFirestoreWorkspaceDocRef(appState.syncCode);
       try {
         setSyncBadge('กำลังซิงก์...', true);
         if (pushLocal) {
           appState.lastUpdatedAt = Date.now();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-          await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(appState)
+          await setDoc(docRef, {
+            stateJson: JSON.stringify(appState),
+            updatedAt: new Date().toISOString()
           });
-          setSyncBadge('ซิงก์แล้ว', true);
+          setSyncBadge('ซิงก์ Firebase แล้ว', true);
           return true;
         }
 
-        const res = await fetch(endpoint, { cache: 'no-store' });
-        if (res.ok) {
-          const remote = await res.json();
+        const snap = await getDoc(docRef);
+        if (snap.exists() && snap.data().stateJson) {
+          const remote = JSON.parse(snap.data().stateJson);
           if (remote && Array.isArray(remote.rooms)) {
-            const localTime = Number(appState.lastUpdatedAt || 0);
-            const remoteTime = Number(remote.lastUpdatedAt || 0);
-            if (remoteTime > localTime) {
-              const keepCode = appState.syncCode;
-              appState = { ...remote, syncCode: remote.syncCode || keepCode };
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-              refreshAllRoomDropdowns();
-              updateHeroStats();
-              if (!document.getElementById('view-home').classList.contains('hidden')) renderHomeStats();
-              if (!document.getElementById('view-attendance').classList.contains('hidden')) renderAttendanceView();
-              if (!document.getElementById('view-qrcode').classList.contains('hidden')) renderQrLiveFeed();
-              if (!document.getElementById('view-alerts').classList.contains('hidden')) renderAlertsView();
-              if (!document.getElementById('view-reports').classList.contains('hidden')) renderReportsView();
+            const keepCode = appState.syncCode;
+            appState = { ...remote, syncCode: keepCode };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            if (!isStudentPortalActive) {
+              refreshActiveTeacherView();
             }
           }
-          setSyncBadge('ออนไลน์', true);
-          return true;
-        } else {
-          setSyncBadge('ออฟไลน์ (Local)', false);
-          return false;
         }
+        setSyncBadge('ออนไลน์ (Firebase)', true);
+        return true;
       } catch (err) {
+        console.error('Firestore sync error:', err);
         setSyncBadge('ออฟไลน์ (Local)', false);
         return false;
       }
-    }
+    };
 
     function loadAppState() {
       try {
@@ -1389,8 +1504,9 @@
       try {
         state.lastUpdatedAt = Date.now();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (isApplyingRemoteSnapshot) return;
         clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(() => syncCloudNow(true), 300);
+        cloudSyncTimer = setTimeout(() => window.syncCloudNow(true), 200);
       } catch (e) {
         console.error(e);
       }
@@ -1403,13 +1519,11 @@
       const urlParams = new URLSearchParams(window.location.search);
       const modeParam = urlParams.get('mode');
 
-      // Check if opened in Dedicated Student QR Check-In Mode
       if (modeParam === 'student_checkin') {
         initStudentQrPortal(urlParams);
         return;
       }
 
-      // Otherwise initialize full Teacher Dashboard
       const today = getTodayDateStr();
       const monthStr = getCurrentMonthStr();
 
@@ -1429,40 +1543,16 @@
       refreshAllRoomDropdowns();
       renderHomeStats();
       updateHeroStats();
+      window.switchView('home');
 
-      syncCloudNow(false).then(() => {
-        switchView('home');
-      });
-
-      // Auto-poll every 5 seconds so student QR check-ins show up live on teacher's iPad
-      setInterval(() => syncCloudNow(false), 5000);
+      startFirestoreRealtimeListener();
     });
 
     // =========================================================
     // DEDICATED STUDENT QR CHECK-IN PORTAL LOGIC
     // =========================================================
-    function decodeRosterPayloadFromHash() {
-      try {
-        const hash = window.location.hash || '';
-        const match = hash.match(/roster=([^&]+)/);
-        if (!match) return null;
-        const decodedJson = decodeURIComponent(escape(atob(decodeURIComponent(match[1]))));
-        const arr = JSON.parse(decodedJson);
-        if (Array.isArray(arr)) {
-          return arr.map(item => ({
-            no: item[0],
-            id: String(item[1]),
-            name: String(item[2])
-          }));
-        }
-      } catch (e) {
-        console.warn('Hash roster decode skipped:', e);
-      }
-      return null;
-    }
-
     async function initStudentQrPortal(urlParams, overrideOpts = null) {
-      // Completely hide teacher dashboard & sidebar so students only see check-in screen
+      isStudentPortalActive = true;
       document.getElementById('teacher-app-shell').classList.add('hidden');
       document.getElementById('student-qr-portal').classList.remove('hidden');
 
@@ -1474,20 +1564,15 @@
 
       appState.syncCode = syncCode;
 
-      // Pull latest cloud data so roster & existing check-ins are up to date
-      await syncCloudNow(false);
-
-      // Resolve roster from synced state, URL hash fallback, or default rosters
-      const hashRoster = decodeRosterPayloadFromHash();
-      const roster = (appState.rostersByRoom && appState.rostersByRoom[room] && appState.rostersByRoom[room].length)
+      const initialRoster = (appState.rostersByRoom && appState.rostersByRoom[room] && appState.rostersByRoom[room].length)
         ? appState.rostersByRoom[room]
-        : (hashRoster && hashRoster.length ? hashRoster : (DEFAULT_ROSTERS[room] || []));
+        : (DEFAULT_ROSTERS[room] || []);
 
       studentPortalCtx = {
         room,
         date: dateStr,
         sync: syncCode,
-        roster,
+        roster: initialRoster,
         selectedStudent: null,
         isPreview
       };
@@ -1495,21 +1580,22 @@
       document.getElementById('sqp-room-badge').textContent = `ห้องเรียน ${room}`;
       document.getElementById('sqp-date-text').textContent = formatThaiFullDateInfo(dateStr).fullText;
 
-      // Check if this phone/device already checked in for this room & date (prevent double check-in for friends)
       const lockKey = `${DEVICE_LOCK_PREFIX}${syncCode}__${dateStr}__${room}`;
       const existingLockRaw = !isPreview ? localStorage.getItem(lockKey) : null;
       if (existingLockRaw) {
         try {
           const lockInfo = JSON.parse(existingLockRaw);
           showStudentLockedScreen(lockInfo.studentName, lockInfo.studentNo, lockInfo.time, room, dateStr, true);
+          startFirestoreRealtimeListener();
           return;
         } catch (_) {}
       }
 
-      renderStudentQrRosterList();
+      window.renderStudentQrRosterList();
+      startFirestoreRealtimeListener();
     }
 
-    function renderStudentQrRosterList() {
+    window.renderStudentQrRosterList = function () {
       const listEl = document.getElementById('sqp-roster-list');
       const query = (document.getElementById('sqp-search-input').value || '').trim().toLowerCase();
       const { room, date, roster, selectedStudent } = studentPortalCtx;
@@ -1565,20 +1651,20 @@
           </button>
         `;
       }).join('');
-    }
+    };
 
-    function selectStudentInQrPortal(studentId) {
+    window.selectStudentInQrPortal = function (studentId) {
       const st = studentPortalCtx.roster.find(s => String(s.id) === String(studentId));
       if (!st) return;
       studentPortalCtx.selectedStudent = st;
-      renderStudentQrRosterList();
+      window.renderStudentQrRosterList();
 
       const confirmBox = document.getElementById('sqp-confirm-box');
       confirmBox.classList.remove('hidden');
       document.getElementById('sqp-selected-name').textContent = `เลขที่ ${st.no} ${st.name}`;
-    }
+    };
 
-    async function confirmStudentQrAttendance() {
+    window.confirmStudentQrAttendance = async function () {
       const st = studentPortalCtx.selectedStudent;
       if (!st) return;
 
@@ -1589,8 +1675,7 @@
       const { room, date, sync, isPreview } = studentPortalCtx;
       const nowTime = getCurrentTimeStr();
 
-      // Pull fresh state first so we don't overwrite concurrent student check-ins
-      await syncCloudNow(false);
+      await window.syncCloudNow(false);
 
       const key = `${date}__${room}`;
       if (!appState.attendanceRecords[key]) appState.attendanceRecords[key] = {};
@@ -1603,10 +1688,8 @@
       const xpKey = `${room}__${st.id}`;
       appState.bonusXP[xpKey] = (appState.bonusXP[xpKey] || 0) + 10;
 
-      // Push immediately to cloud & localStorage
-      await syncCloudNow(true);
+      await window.syncCloudNow(true);
 
-      // Lock this device for this room & date so it cannot be reused to check in for friends
       if (!isPreview) {
         const lockKey = `${DEVICE_LOCK_PREFIX}${sync}__${date}__${room}`;
         localStorage.setItem(lockKey, JSON.stringify({
@@ -1617,13 +1700,23 @@
         }));
       }
 
-      // Immediately transition to locked screen and attempt automatic exit
       showStudentLockedScreen(st.name, st.no, nowTime, room, date, false);
 
       setTimeout(() => {
-        try { window.close(); } catch (_) {}
-      }, 900);
-    }
+        window.forceExitStudentPortal();
+      }, 1500);
+    };
+
+    window.forceExitStudentPortal = function () {
+      try { window.close(); } catch (_) {}
+      try {
+        if (studentPortalCtx.isPreview) {
+          window.location.href = window.location.pathname;
+        } else {
+          window.location.replace('about:blank');
+        }
+      } catch (_) {}
+    };
 
     function showStudentLockedScreen(studentName, studentNo, timeStr, room, dateStr, wasAlreadyLocked) {
       document.getElementById('sqp-checkin-body').classList.add('hidden');
@@ -1643,7 +1736,6 @@
         <p><strong>เวลาบันทึก:</strong> ${escapeHtml(timeStr)} (${escapeHtml(formatThaiFullDateInfo(dateStr).fullText)})</p>
       `;
 
-      // Replace browser history state so pressing Back cannot re-enter the check-in form
       try {
         window.history.replaceState(null, '', window.location.pathname);
       } catch (_) {}
@@ -1652,8 +1744,8 @@
     // =========================================================
     // TEACHER NAVIGATION & UI CONTROLS
     // =========================================================
-    function switchView(viewName) {
-      toggleMobileSidebar(false);
+    window.switchView = function (viewName) {
+      window.toggleMobileSidebar(false);
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.className = btn.className.replace('nav-item-active', 'nav-item-inactive');
@@ -1677,19 +1769,19 @@
 
       if (viewName === 'home') renderHomeStats();
       else if (viewName === 'rooms') renderRoomsView();
-      else if (viewName === 'attendance') renderAttendanceView();
-      else if (viewName === 'qrcode') { generateRoomQRCode(); renderQrLiveFeed(); }
-      else if (viewName === 'gamification') renderGamificationView();
+      else if (viewName === 'attendance') window.renderAttendanceView();
+      else if (viewName === 'qrcode') { window.generateRoomQRCode(); window.renderQrLiveFeed(); }
+      else if (viewName === 'gamification') window.renderGamificationView();
       else if (viewName === 'dashboard') renderDashboardView();
-      else if (viewName === 'mood') { populateMoodStudentDropdown(); renderMoodLogs(); }
+      else if (viewName === 'mood') { window.populateMoodStudentDropdown(); renderMoodLogs(); }
       else if (viewName === 'schedule') renderScheduleView();
       else if (viewName === 'alerts') renderAlertsView();
-      else if (viewName === 'reports') { populateReportStudentDropdown(); toggleReportModeUI(); renderReportsView(); }
+      else if (viewName === 'reports') { window.populateReportStudentDropdown(); window.toggleReportModeUI(); window.renderReportsView(); }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    };
 
-    function toggleMobileSidebar(open) {
+    window.toggleMobileSidebar = function (open) {
       const sb = document.getElementById('app-sidebar');
       const bd = document.getElementById('sidebar-backdrop');
       if (!sb || !bd) return;
@@ -1700,22 +1792,22 @@
         sb.classList.add('-translate-x-full');
         bd.classList.add('hidden');
       }
-    }
+    };
 
-    function handleTopSearchKey(e) {
+    window.handleTopSearchKey = function (e) {
       if (e.key !== 'Enter') return;
       const q = e.target.value.trim();
       if (!q) return;
       const matchedRoom = appState.rooms.find(r => r.toLowerCase().includes(q.toLowerCase()));
       if (matchedRoom) {
-        switchView('attendance');
+        window.switchView('attendance');
         document.getElementById('att-room-select').value = matchedRoom;
-        renderAttendanceView();
+        window.renderAttendanceView();
         showToast(`เปิดห้องเรียน ${matchedRoom}`);
       } else {
         showToast(`ไม่พบห้องเรียน "${q}"`, true);
       }
-    }
+    };
 
     function refreshAllRoomDropdowns() {
       const optionsHtml = appState.rooms.map(r => `<option value="${escapeAttr(r)}">${escapeHtml(r)}</option>`).join('');
@@ -1897,7 +1989,7 @@
     }
 
     // =========================================================
-    // MODULE 1: ROOMS & ROSTER
+    // MODULE 1: ROOMS, ROSTER & RESET / CLEAR DATA
     // =========================================================
     function renderRoomsView() {
       const chipsEl = document.getElementById('manage-rooms-chips');
@@ -1910,10 +2002,10 @@
           </span>
         `;
       }).join('');
-      renderManageRosterList();
+      window.renderManageRosterList();
     }
 
-    function handleAddRoom(e) {
+    window.handleAddRoom = function (e) {
       e.preventDefault();
       const input = document.getElementById('new-room-input');
       const name = input.value.trim();
@@ -1930,9 +2022,14 @@
       renderRoomsView();
       renderHomeStats();
       showToast(`สร้างห้องเรียน ${name} เรียบร้อยแล้ว`);
-    }
+    };
 
-    function removeRoom(roomName) {
+    window.removeRoom = function (roomName) {
+      if (appState.rooms.length <= 1) {
+        showToast('ต้องมีห้องเรียนอย่างน้อย 1 ห้อง', true);
+        return;
+      }
+      if (!confirm(`ยืนยันการลบห้องเรียน ${roomName} และรายชื่อนักเรียนในห้องนี้ใช่หรือไม่?`)) return;
       appState.rooms = appState.rooms.filter(r => r !== roomName);
       delete appState.rostersByRoom[roomName];
       saveAppState();
@@ -1940,9 +2037,9 @@
       renderRoomsView();
       renderHomeStats();
       showToast(`ลบห้องเรียน ${roomName} แล้ว`);
-    }
+    };
 
-    function renderManageRosterList() {
+    window.renderManageRosterList = function () {
       const room = document.getElementById('manage-roster-room-select').value || appState.rooms[0];
       const roster = appState.rostersByRoom[room] || [];
       const listEl = document.getElementById('manage-roster-list');
@@ -1964,9 +2061,9 @@
           </button>
         </div>
       `).join('');
-    }
+    };
 
-    function handleAddStudentToRoom(e) {
+    window.handleAddStudentToRoom = function (e) {
       e.preventDefault();
       const room = document.getElementById('manage-roster-room-select').value;
       const no = Number(document.getElementById('new-st-no').value);
@@ -1982,25 +2079,52 @@
       document.getElementById('new-st-no').value = '';
       document.getElementById('new-st-id').value = '';
       document.getElementById('new-st-name').value = '';
-      renderManageRosterList();
+      window.renderManageRosterList();
       renderHomeStats();
       showToast(`เพิ่ม ${name} เข้าห้อง ${room} แล้ว`);
-    }
+    };
 
-    function removeStudentFromRoom(room, studentId) {
+    window.removeStudentFromRoom = function (room, studentId) {
       appState.rostersByRoom[room] = (appState.rostersByRoom[room] || []).filter(s => String(s.id) !== String(studentId));
       saveAppState();
-      renderManageRosterList();
+      window.renderManageRosterList();
       renderHomeStats();
       showToast('ลบรายชื่อนักเรียนเรียบร้อยแล้ว');
-    }
+    };
 
-    function exportBackupJSON() {
+    window.clearAllStudentsInSelectedRoom = function () {
+      const room = document.getElementById('manage-roster-room-select').value || appState.rooms[0];
+      if (!confirm(`ยืนยันการลบรายชื่อนักเรียนทั้งหมดในห้อง ${room} ใช่หรือไม่?`)) return;
+      appState.rostersByRoom[room] = [];
+      saveAppState();
+      window.renderManageRosterList();
+      renderHomeStats();
+      showToast(`ลบรายชื่อนักเรียนทั้งหมดในห้อง ${room} แล้ว`);
+    };
+
+    window.clearAllAttendanceHistory = function () {
+      if (!confirm('ยืนยันการลบประวัติการเช็กชื่อทั้งหมดของทุกห้องและทุกวันใช่หรือไม่? (รายชื่อนักเรียนจะไม่ถูกลบ)')) return;
+      appState.attendanceRecords = {};
+      saveAppState();
+      updateHeroStats();
+      renderHomeStats();
+      showToast('ลบประวัติการเช็กชื่อทั้งหมดเรียบร้อยแล้ว');
+    };
+
+    window.clearAllGamificationAndMood = function () {
+      if (!confirm('ยืนยันการล้างคะแนนโบนัส XP และบันทึก Mood Check ทั้งหมดใช่หรือไม่?')) return;
+      appState.bonusXP = {};
+      appState.moodLogs = [];
+      saveAppState();
+      showToast('ล้างคะแนนโบนัส XP และ Mood Check ทั้งหมดเรียบร้อยแล้ว');
+    };
+
+    window.exportBackupJSON = function () {
       const jsonStr = JSON.stringify(appState, null, 2);
       const filename = `MyClassroom_Backup_${getTodayDateStr()}.json`;
       triggerCrossDeviceDownload(jsonStr, 'application/json;charset=utf-8;', filename);
       showToast('สำรองข้อมูลไฟล์ .json เรียบร้อยแล้ว');
-    }
+    };
 
     function triggerCrossDeviceDownload(content, mimeType, filename) {
       const blob = new Blob([content], { type: mimeType });
@@ -2018,7 +2142,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    function importBackupJSON(e) {
+    window.importBackupJSON = function (e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2040,21 +2164,28 @@
         }
       };
       reader.readAsText(file);
-    }
+    };
 
-    function resetDemoData() {
-      appState = createDefaultState();
+    window.resetDemoData = function () {
+      if (!confirm('⚠️ คำเตือน: การรีเซ็ตค่าทุกอย่างจะล้างประวัติการเช็กชื่อ คะแนน และรายชื่อที่แก้ไขใหม่กลับเป็นค่าเริ่มต้นทั้งหมด ยืนยันหรือไม่?')) return;
+      const checkWord = prompt('พิมพ์คำว่า "RESET" เพื่อยืนยันการรีเซ็ตข้อมูลทั้งหมด:');
+      if (checkWord !== 'RESET') {
+        showToast('ยกเลิกการรีเซ็ตข้อมูล', true);
+        return;
+      }
+      const keepSync = appState.syncCode || 'MYCLASS-M1-M3';
+      appState = { ...createDefaultState(), syncCode: keepSync };
       saveAppState();
       refreshAllRoomDropdowns();
       renderRoomsView();
       renderHomeStats();
-      showToast('รีเซ็ตข้อมูลเริ่มต้นเรียบร้อยแล้ว');
-    }
+      showToast('รีเซ็ตค่าทุกอย่างกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
+    };
 
     // =========================================================
     // MODULE 2: ATTENDANCE & DETAILED HISTORY
     // =========================================================
-    function renderAttendanceView() {
+    window.renderAttendanceView = function () {
       const room = document.getElementById('att-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('att-date-input').value || getTodayDateStr();
       const statusFilter = document.getElementById('att-status-filter').value || 'ALL';
@@ -2135,11 +2266,11 @@
         }).join('');
       }
 
-      renderAttendanceHistoryDetail();
+      window.renderAttendanceHistoryDetail();
       updateHeroStats();
-    }
+    };
 
-    function setStudentAttendanceStatus(room, dateStr, studentId, status) {
+    window.setStudentAttendanceStatus = function (room, dateStr, studentId, status) {
       const key = `${dateStr}__${room}`;
       if (!appState.attendanceRecords[key]) appState.attendanceRecords[key] = {};
       const prev = normalizeAttendanceEntry(appState.attendanceRecords[key][studentId]);
@@ -2149,10 +2280,10 @@
         reason: prev ? prev.reason : ''
       };
       saveAppState();
-      renderAttendanceView();
-    }
+      window.renderAttendanceView();
+    };
 
-    function setStudentAttendanceReason(room, dateStr, studentId, reason) {
+    window.setStudentAttendanceReason = function (room, dateStr, studentId, reason) {
       const key = `${dateStr}__${room}`;
       if (!appState.attendanceRecords[key]) appState.attendanceRecords[key] = {};
       const prev = normalizeAttendanceEntry(appState.attendanceRecords[key][studentId]);
@@ -2162,10 +2293,10 @@
         reason: reason.trim()
       };
       saveAppState();
-      renderAttendanceHistoryDetail();
-    }
+      window.renderAttendanceHistoryDetail();
+    };
 
-    function deleteStudentAttendanceRecord(room, dateStr, studentId) {
+    window.deleteStudentAttendanceRecord = function (room, dateStr, studentId) {
       const key = `${dateStr}__${room}`;
       if (appState.attendanceRecords[key] && appState.attendanceRecords[key][studentId]) {
         delete appState.attendanceRecords[key][studentId];
@@ -2173,24 +2304,27 @@
           delete appState.attendanceRecords[key];
         }
         saveAppState();
-        renderAttendanceView();
+        window.renderAttendanceView();
         showToast('ลบการเช็กชื่อของนักเรียนเรียบร้อยแล้ว');
       }
-    }
+    };
 
-    function clearAttendanceForDay() {
+    window.clearAttendanceForDay = function () {
       const room = document.getElementById('att-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('att-date-input').value || getTodayDateStr();
       const key = `${dateStr}__${room}`;
       if (appState.attendanceRecords[key]) {
+        if (!confirm(`ยืนยันการลบประวัติการเช็กชื่อของห้อง ${room} วันที่ ${dateStr} ใช่หรือไม่?`)) return;
         delete appState.attendanceRecords[key];
         saveAppState();
-        renderAttendanceView();
+        window.renderAttendanceView();
         showToast(`ลบการเช็กชื่อของห้อง ${room} วันที่ ${dateStr} แล้ว`);
+      } else {
+        showToast('ยังไม่มีข้อมูลเช็กชื่อในวันที่เลือก', true);
       }
-    }
+    };
 
-    function markAllPresentToday() {
+    window.markAllPresentToday = function () {
       const room = document.getElementById('att-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('att-date-input').value || getTodayDateStr();
       const key = `${dateStr}__${room}`;
@@ -2201,11 +2335,11 @@
         appState.attendanceRecords[key][st.id] = { status: 'มา', time: nowTime, reason: '' };
       });
       saveAppState();
-      renderAttendanceView();
+      window.renderAttendanceView();
       showToast(`เช็กชื่อ "มาทั้งหมด" ห้อง ${room} เรียบร้อยแล้ว`);
-    }
+    };
 
-    function renderAttendanceHistoryDetail() {
+    window.renderAttendanceHistoryDetail = function () {
       const room = document.getElementById('att-room-select').value || appState.rooms[0];
       const monthStr = document.getElementById('att-history-month').value || getCurrentMonthStr();
       const roster = appState.rostersByRoom[room] || [];
@@ -2263,7 +2397,7 @@
       tbody.innerHTML = rows.length
         ? rows.join('')
         : `<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่พบประวัติการเช็กชื่อในเดือนที่เลือก</td></tr>`;
-    }
+    };
 
     // =========================================================
     // MODULE 3: TEACHER QR CODE GENERATOR & LIVE FEED
@@ -2271,18 +2405,10 @@
     function buildStudentCheckInUrl(room, dateStr) {
       const baseUrl = window.location.href.split('#')[0].split('?')[0];
       const syncCode = appState.syncCode || 'MYCLASS-M1-M3';
-      const roster = appState.rostersByRoom[room] || [];
-      const compactRoster = roster.map(s => [s.no, s.id, s.name]);
-      let encodedHash = '';
-      try {
-        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compactRoster))));
-        encodedHash = `#roster=${encodeURIComponent(b64)}`;
-      } catch (_) {}
-
-      return `${baseUrl}?mode=student_checkin&sync=${encodeURIComponent(syncCode)}&room=${encodeURIComponent(room)}&date=${encodeURIComponent(dateStr)}${encodedHash}`;
+      return `${baseUrl}?mode=student_checkin&sync=${encodeURIComponent(syncCode)}&room=${encodeURIComponent(room)}&date=${encodeURIComponent(dateStr)}`;
     }
 
-    function generateRoomQRCode() {
+    window.generateRoomQRCode = function () {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
       const box = document.getElementById('qrcode-canvas-box');
@@ -2302,7 +2428,7 @@
             height: 204,
             colorDark: '#0f172a',
             colorLight: '#ffffff',
-            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.L : 1
+            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : 0
           });
           return;
         }
@@ -2311,7 +2437,7 @@
       }
 
       renderFallbackMatrixQR(box, qrPayloadUrl, room, dateStr);
-    }
+    };
 
     function renderFallbackMatrixQR(container, payloadText, room, dateStr) {
       const size = 25;
@@ -2370,7 +2496,7 @@
       container.appendChild(badge);
     }
 
-    function copyQrDirectLink() {
+    window.copyQrDirectLink = function () {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
       const url = buildStudentCheckInUrl(room, dateStr);
@@ -2381,9 +2507,9 @@
       document.execCommand('copy');
       document.body.removeChild(ta);
       showToast(`คัดลอกลิงก์เช็กชื่อห้อง ${room} เรียบร้อยแล้ว`);
-    }
+    };
 
-    function previewStudentQrPortal() {
+    window.previewStudentQrPortal = function () {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
       const syncCode = appState.syncCode || 'MYCLASS-M1-M3';
@@ -2393,9 +2519,9 @@
         sync: syncCode,
         isPreview: true
       });
-    }
+    };
 
-    function renderQrLiveFeed() {
+    window.renderQrLiveFeed = function () {
       const room = document.getElementById('qr-room-select').value || appState.rooms[0];
       const dateStr = document.getElementById('qr-date-input').value || getTodayDateStr();
       const roster = appState.rostersByRoom[room] || [];
@@ -2437,7 +2563,7 @@
           </span>
         </div>
       `).join('');
-    }
+    };
 
     // =========================================================
     // MODULE 4: GAMIFICATION (XP, COINS, LEVEL, RANDOM PICK)
@@ -2457,7 +2583,7 @@
       return xp;
     }
 
-    function renderGamificationView() {
+    window.renderGamificationView = function () {
       const room = document.getElementById('game-room-select').value || appState.rooms[0];
       const roster = appState.rostersByRoom[room] || [];
       const tbody = document.getElementById('gamification-tbody');
@@ -2485,17 +2611,17 @@
             </tr>
           `).join('')
         : `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">ไม่มีรายชื่อนักเรียน</td></tr>`;
-    }
+    };
 
-    function awardBonusXP(room, studentId, amount) {
+    window.awardBonusXP = function (room, studentId, amount) {
       const key = `${room}__${studentId}`;
       appState.bonusXP[key] = (appState.bonusXP[key] || 0) + amount;
       saveAppState();
-      renderGamificationView();
+      window.renderGamificationView();
       showToast(`มอบโบนัส +${amount} XP เรียบร้อยแล้ว`);
-    }
+    };
 
-    function pickRandomStudent() {
+    window.pickRandomStudent = function () {
       const room = document.getElementById('game-room-select').value || appState.rooms[0];
       const roster = appState.rostersByRoom[room] || [];
       if (!roster.length) {
@@ -2506,8 +2632,8 @@
       const banner = document.getElementById('random-pick-banner');
       banner.classList.remove('hidden');
       document.getElementById('random-pick-text').textContent = `ห้อง ${room} • เลขที่ ${picked.no} : ${picked.name}`;
-      document.getElementById('random-pick-xp-btn').onclick = () => awardBonusXP(room, picked.id, 30);
-    }
+      document.getElementById('random-pick-xp-btn').onclick = () => window.awardBonusXP(room, picked.id, 30);
+    };
 
     // =========================================================
     // MODULE 5: DASHBOARD BY ROOM
@@ -2555,18 +2681,22 @@
     // =========================================================
     // MODULE 6: MOOD CHECK
     // =========================================================
-    function populateMoodStudentDropdown() {
+    window.populateMoodStudentDropdown = function () {
       const room = document.getElementById('mood-room-select').value || appState.rooms[0];
       const roster = appState.rostersByRoom[room] || [];
       document.getElementById('mood-student-select').innerHTML = roster.map(s =>
         `<option value="${escapeAttr(s.id)}">เลขที่ ${s.no} - ${escapeHtml(s.name)}</option>`
       ).join('');
-    }
+    };
 
-    function handleSaveMood(e) {
+    window.handleSaveMood = function (e) {
       e.preventDefault();
       const room = document.getElementById('mood-room-select').value || appState.rooms[0];
       const sid = document.getElementById('mood-student-select').value;
+      if (!sid) {
+        showToast('กรุณาเลือกรายชื่อนักเรียนก่อนบันทึก', true);
+        return;
+      }
       const mood = document.querySelector('input[name="mood-choice"]:checked').value;
       const note = document.getElementById('mood-note-input').value.trim();
       const st = (appState.rostersByRoom[room] || []).find(s => String(s.id) === String(sid));
@@ -2586,7 +2716,7 @@
       document.getElementById('mood-note-input').value = '';
       renderMoodLogs();
       showToast('บันทึก Mood Check เรียบร้อยแล้ว (+10 XP)');
-    }
+    };
 
     function renderMoodLogs() {
       const el = document.getElementById('mood-logs-list');
@@ -2608,17 +2738,17 @@
         : `<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีบันทึก Mood Check</p>`;
     }
 
-    function deleteMoodLog(id) {
+    window.deleteMoodLog = function (id) {
       appState.moodLogs = appState.moodLogs.filter(m => m.id !== id);
       saveAppState();
       renderMoodLogs();
       showToast('ลบบันทึก Mood Check แล้ว');
-    }
+    };
 
     // =========================================================
     // MODULE 7: SCHEDULE
     // =========================================================
-    function handleAddSchedule(e) {
+    window.handleAddSchedule = function (e) {
       e.preventDefault();
       const day = document.getElementById('sch-day').value;
       const time = document.getElementById('sch-time').value.trim();
@@ -2633,7 +2763,7 @@
       renderScheduleView();
       renderHomeStats();
       showToast('เพิ่มคาบเรียนเรียบร้อยแล้ว');
-    }
+    };
 
     function renderScheduleView() {
       const el = document.getElementById('schedule-list');
@@ -2653,13 +2783,13 @@
         : `<p class="col-span-2 text-xs text-slate-400 text-center py-6">ยังไม่มีตารางสอน</p>`;
     }
 
-    function deleteSchedule(id) {
+    window.deleteSchedule = function (id) {
       appState.schedule = appState.schedule.filter(s => s.id !== id);
       saveAppState();
       renderScheduleView();
       renderHomeStats();
       showToast('ลบคาบเรียนเรียบร้อยแล้ว');
-    }
+    };
 
     // =========================================================
     // MODULE 8: ALERTS
@@ -2692,22 +2822,22 @@
     // =========================================================
     // MODULE 9: REPORTS (EXCEL MATRIX / MONTHLY / SINGLE / PDF)
     // =========================================================
-    function populateReportStudentDropdown() {
+    window.populateReportStudentDropdown = function () {
       const room = document.getElementById('rep-room-select').value || appState.rooms[0];
       const roster = appState.rostersByRoom[room] || [];
       document.getElementById('rep-student-select').innerHTML = roster.map(s =>
         `<option value="${escapeAttr(s.id)}">เลขที่ ${s.no} - ${escapeHtml(s.name)}</option>`
       ).join('');
-    }
+    };
 
-    function toggleReportModeUI() {
+    window.toggleReportModeUI = function () {
       const mode = document.getElementById('rep-view-mode').value;
       const bar = document.getElementById('rep-single-student-bar');
       if (mode === 'SINGLE_STUDENT') bar.classList.remove('hidden');
       else bar.classList.add('hidden');
-    }
+    };
 
-    function renderReportsView() {
+    window.renderReportsView = function () {
       const room = document.getElementById('rep-room-select').value || appState.rooms[0];
       const monthStr = document.getElementById('rep-month-input').value || getCurrentMonthStr();
       const mode = document.getElementById('rep-view-mode').value || 'ALL_MATRIX';
@@ -2871,9 +3001,9 @@
           </tbody>
         </table>
       `;
-    }
+    };
 
-    function exportAttendanceMatrixCSV() {
+    window.exportAttendanceMatrixCSV = function () {
       const room = document.getElementById('rep-room-select').value || appState.rooms[0];
       const monthStr = document.getElementById('rep-month-input').value || getCurrentMonthStr();
       const roster = appState.rostersByRoom[room] || [];
@@ -2900,13 +3030,13 @@
 
       triggerCrossDeviceDownload('\uFEFF' + csv, 'text/csv;charset=utf-8;', `รายงานการเข้าเรียน_${room}_${monthStr}.csv`);
       showToast('ส่งออกไฟล์ Excel (.csv) เรียบร้อยแล้ว');
-    }
+    };
 
-    function printClassSummaryPDF() {
+    window.printClassSummaryPDF = function () {
       window.print();
-    }
+    };
 
-    function openParentReportPDFModal() {
+    window.openParentReportPDFModal = function () {
       const room = document.getElementById('rep-room-select').value || appState.rooms[0];
       const monthStr = document.getElementById('rep-month-input').value || getCurrentMonthStr();
       const sid = document.getElementById('rep-student-select').value;
@@ -2974,11 +3104,11 @@
       `;
 
       document.getElementById('parent-pdf-modal').classList.remove('hidden');
-    }
+    };
 
-    function closeParentReportPDFModal() {
+    window.closeParentReportPDFModal = function () {
       document.getElementById('parent-pdf-modal').classList.add('hidden');
-    }
+    };
 
     // =========================================================
     // SECURITY HELPERS
