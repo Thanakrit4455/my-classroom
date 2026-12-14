@@ -356,7 +356,7 @@
         </section>
 
         <!-- ======================================================= -->
-        <!-- MODULE: CLEANROOM & CLASSROOM USAGE (10 POINTS)         -->
+        <!-- MODULE: CLEANROOM & CLASSROOM USAGE (ม.1 – ม.6)         -->
         <!-- ======================================================= -->
         <section id="view-cleanroom" class="hidden fade-in space-y-5 no-print">
           <div class="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
@@ -366,56 +366,60 @@
                   &larr; หน้าหลัก
                 </button>
                 <div>
-                  <h2 class="text-xl font-bold text-slate-900">🧹 จัดการห้องเรียน & ประเมินห้องเรียนสะอาด (เต็ม 10 คะแนน)</h2>
-                  <p class="text-xs text-slate-500">สร้าง/แก้ไข/ลบห้องเรียน บันทึกการใช้ห้อง (ชั้นนักเรียน วิชา คาบที่) และให้คะแนนความสะอาดแบบ Real-Time</p>
+                  <h2 class="text-xl font-bold text-slate-900">🧹 ระบบให้คะแนนห้องเรียนสะอาด (ม.1 – ม.6)</h2>
+                  <p class="text-xs text-slate-500">ประเมินความสะอาดแยกตามห้องเรียน ม.1/1 ถึง ม.6 (ไม่มีชื่อรายวิชา) • ซิงก์ข้อมูล Real-Time</p>
                 </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="cr-eval-date" class="text-xs font-semibold text-slate-700">วันที่ตรวจ:</label>
+                <input type="date" id="cr-eval-date" onchange="renderCleanroomView()" class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-900" />
               </div>
             </div>
 
-            <!-- 1. จัดการรายการห้องเรียน (สร้าง / แก้ไข / ลบ) -->
+            <!-- ตัวกรองระดับชั้น ม.1 – ม.6 และเพิ่มห้องเรียน -->
             <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-              <h3 class="text-sm font-bold text-slate-900">1. จัดการห้องเรียน (เพิ่ม / แก้ไข / ลบ)</h3>
-              <form onsubmit="handleAddManagedClassroom(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input type="text" id="cr-new-name" required placeholder="ชื่อห้องเรียน เช่น ห้องคอมพิวเตอร์ 1, ห้อง 201..." class="sm:col-span-5 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
-                <input type="text" id="cr-new-note" placeholder="อาคาร/รายละเอียดเพิ่มเติม (ไม่บังคับ)" class="sm:col-span-5 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
-                <button type="submit" class="sm:col-span-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-3 py-2 text-xs font-bold text-white">
-                  + เพิ่มห้องเรียน
-                </button>
-              </form>
-              <div id="cr-rooms-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5" id="cr-grade-pills">
+                  <button type="button" data-grade="ALL" onclick="selectCleanroomGrade('ALL', this)" class="cr-pill rounded-full bg-emerald-600 text-white px-3 py-1 text-xs font-bold">ทั้งหมด (ม.1–ม.6)</button>
+                  <button type="button" data-grade="1" onclick="selectCleanroomGrade('1', this)" class="cr-pill rounded-full bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 px-3 py-1 text-xs font-semibold">ม.1</button>
+                  <button type="button" data-grade="2" onclick="selectCleanroomGrade('2', this)" class="cr-pill rounded-full bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 px-3 py-1 text-xs font-semibold">ม.2</button>
+                  <button type="button" data-grade="3" onclick="selectCleanroomGrade('3', this)" class="cr-pill rounded-full bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 px-3 py-1 text-xs font-semibold">ม.3</button>
+                  <button type="button" data-grade="4" onclick="selectCleanroomGrade('4', this)" class="cr-pill rounded-full bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 px-3 py-1 text-xs font-semibold">ม.4</button>
+                  <button type="button" data-grade="5" onclick="selectCleanroomGrade('5', this)" class="cr-pill rounded-full bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 px-3 py-1 text-xs font-semibold">ม.5</button>
+                  <button type="button" data-grade="6" onclick="selectCleanroomGrade('6', this)" class="cr-pill rounded-full bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 px-3 py-1 text-xs font-semibold">ม.6</button>
+                </div>
+
+                <form onsubmit="handleAddCleanroomClass(event)" class="flex items-center gap-1.5">
+                  <select id="cr-add-grade" class="rounded-xl bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+                    <option value="1">ม.1</option>
+                    <option value="2">ม.2</option>
+                    <option value="3">ม.3</option>
+                    <option value="4">ม.4</option>
+                    <option value="5">ม.5</option>
+                    <option value="6">ม.6</option>
+                  </select>
+                  <input type="number" id="cr-add-room-no" required min="1" max="30" placeholder="เลขห้อง" class="w-20 rounded-xl bg-white border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800" />
+                  <button type="submit" class="rounded-xl bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">+ เพิ่มห้อง</button>
+                </form>
+              </div>
+
+              <!-- การ์ดเลือกห้องเรียน ม.1/1 - ม.6/... (คลิกเพื่อเลือกห้องที่จะให้คะแนน) -->
+              <div id="cr-room-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
             </div>
 
-            <!-- 2. ฟอร์มบันทึกการใช้ห้องเรียนและให้คะแนนความสะอาด -->
-            <form onsubmit="handleSaveCleanroomEval(event)" class="rounded-2xl bg-emerald-50/40 border border-emerald-200 p-4 sm:p-5 space-y-4">
+            <!-- ฟอร์มให้คะแนนห้องเรียนสะอาด (เฉพาะห้องเรียน ไม่มีรายวิชา) -->
+            <form id="cr-eval-form-box" onsubmit="handleSaveCleanroomEval(event)" class="rounded-2xl bg-emerald-50/50 border border-emerald-200 p-4 sm:p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-bold text-emerald-950">2. บันทึกการใช้ห้องเรียนและประเมินความสะอาดหลังใช้งาน</h3>
+                <div>
+                  <h3 class="text-sm font-bold text-emerald-950">บันทึกคะแนนความสะอาดห้อง: <span id="cr-selected-room-title" class="text-emerald-700 underline">ม.1/1</span></h3>
+                  <p id="cr-selected-room-roster-info" class="text-[11px] text-slate-600 mt-0.5">รายชื่อนักเรียนในห้อง: 0 คน</p>
+                </div>
                 <span class="rounded-full bg-emerald-600 text-white px-3.5 py-1 text-xs font-bold">
                   คะแนนรวม: <span id="cr-live-total-score">10</span> / 10 คะแนน
                 </span>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">ห้องเรียนที่ใช้งาน</label>
-                  <select id="cr-eval-room" required class="cleanroom-select w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800"></select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">ชั้นนักเรียนที่มาใช้ห้อง</label>
-                  <input type="text" id="cr-eval-student-class" required placeholder="เช่น ม.1/1, ม.2/2..." class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">รายวิชาที่เรียน</label>
-                  <input type="text" id="cr-eval-subject" required placeholder="เช่น คอมพิวเตอร์..." class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">คาบที่ / ช่วงเวลา</label>
-                  <input type="text" id="cr-eval-period" required placeholder="เช่น คาบ 2 (09:20-10:10)" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">วันที่บันทึก</label>
-                  <input type="date" id="cr-eval-date" required class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" />
-                </div>
-              </div>
+              <input type="hidden" id="cr-eval-room" value="ม.1/1" />
 
               <!-- เกณฑ์คะแนนห้องเรียนสะอาด 10 คะแนน -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -468,27 +472,33 @@
                 </label>
               </div>
 
-              <div class="flex flex-col sm:flex-row gap-2.5">
-                <input type="text" id="cr-eval-remark" placeholder="หมายเหตุเพิ่มเติม (เช่น สภาพห้องเรียบร้อย / ลืมปิดพัดลมด้านหลัง)..." class="flex-1 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
-                <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shrink-0">
-                  <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกการใช้ห้องและคะแนน
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <input type="text" id="cr-eval-inspector" placeholder="ชื่อผู้ตรวจ / ครูเวร (ไม่บังคับ)" class="sm:col-span-4 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
+                <input type="text" id="cr-eval-remark" placeholder="หมายเหตุเพิ่มเติม (เช่น สภาพห้องเรียบร้อย / ลืมปิดพัดลมด้านหลัง)..." class="sm:col-span-5 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
+                <button type="submit" class="sm:col-span-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกคะแนนห้องนี้
                 </button>
               </div>
             </form>
 
-            <!-- 3. สรุปคะแนนตามระดับชั้นนักเรียน (Real-Time) -->
-            <div class="space-y-2.5">
-              <h3 class="text-sm font-bold text-slate-900">3. สรุปคะแนนเฉลี่ยตามระดับชั้นนักเรียน (Real-Time)</h3>
-              <div id="cr-class-summary-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
-            </div>
-
-            <!-- 4. ตารางประวัติการใช้ห้องเรียนและคะแนนความสะอาด (Real-Time) -->
+            <!-- สรุปคะแนนตามห้องเรียน ม.1 - ม.6 (Real-Time) -->
             <div class="space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-bold text-slate-900">4. ประวัติการใช้ห้องและผลการประเมินความสะอาด (Real-Time)</h3>
+                <h3 class="text-sm font-bold text-slate-900">สรุปคะแนนเฉลี่ยตามห้องเรียน (ม.1 – ม.6)</h3>
+                <button type="button" onclick="exportCleanroomCSV()" class="rounded-xl bg-slate-800 hover:bg-slate-900 px-3 py-1.5 text-xs font-bold text-white">
+                  <i class="fa-solid fa-file-excel mr-1"></i>ส่งออกคะแนนความสะอาด (.csv)
+                </button>
+              </div>
+              <div id="cr-class-summary-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+            </div>
+
+            <!-- ตารางประวัติการให้คะแนนความสะอาดรายห้อง (ไม่มีรายวิชา) -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900">ประวัติการประเมินความสะอาดรายห้อง (Real-Time)</h3>
                 <div class="flex flex-wrap items-center gap-2">
-                  <select id="cr-filter-room" onchange="renderCleanroomLogs()" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
                   <select id="cr-filter-grade" onchange="renderCleanroomLogs()" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+                  <select id="cr-filter-room" onchange="renderCleanroomLogs()" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
                 </div>
               </div>
               <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -497,10 +507,8 @@
                     <tr>
                       <th class="py-2.5 px-3">วันที่ / เวลา</th>
                       <th class="py-2.5 px-3">ห้องเรียน</th>
-                      <th class="py-2.5 px-3">ชั้นนักเรียน</th>
-                      <th class="py-2.5 px-3">รายวิชา</th>
-                      <th class="py-2.5 px-3">คาบที่</th>
                       <th class="py-2.5 px-3">รายการที่ผ่านเกณฑ์</th>
+                      <th class="py-2.5 px-3">ผู้ตรวจ / หมายเหตุ</th>
                       <th class="py-2.5 px-3 text-center">คะแนน</th>
                       <th class="py-2.5 px-3 text-center">ลบ</th>
                     </tr>
@@ -553,6 +561,17 @@
                   + เพิ่มนักเรียน
                 </button>
               </form>
+
+              <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
+                <label class="block text-xs font-bold text-slate-800">นำเข้ารายชื่อยกห้อง (วางรายชื่อจาก Excel / Word 1 บรรทัดต่อ 1 คน)</label>
+                <textarea id="bulk-paste-students-input" rows="4" placeholder="วางรายชื่อนักเรียนทั้งหมดของห้องที่เลือกที่นี่ (เช่น เด็กชายสมชาย ใจดี หรือ 1 10066 เด็กชายสมชาย ใจดี)..." class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-800"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] text-slate-500">ระบบจะจัดเลขที่และเพิ่มเข้าห้องที่เลือกด้านบนให้อัตโนมัติ</span>
+                  <button type="button" onclick="handleBulkPasteStudentsToRoom()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white">
+                    <i class="fa-solid fa-file-import mr-1"></i>นำเข้ารายชื่อเข้าห้องนี้
+                  </button>
+                </div>
+              </div>
 
               <div id="manage-roster-list" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
             </div>
@@ -1091,7 +1110,14 @@
     const DEVICE_LOCK_PREFIX = 'my_classroom_subj_lock_v1__';
     const QR_TTL_MS = 30 * 60 * 1000;
 
-    const DEFAULT_ROOMS = ['ม.1/1', 'ม.1/2', 'ม.1/3', 'ม.2/1', 'ม.2/2', 'ม.3/1', 'ม.3/2'];
+    const DEFAULT_ROOMS = [
+      'ม.1/1', 'ม.1/2', 'ม.1/3',
+      'ม.2/1', 'ม.2/2', 'ม.2/3',
+      'ม.3/1', 'ม.3/2', 'ม.3/3',
+      'ม.4/1', 'ม.4/2', 'ม.4/3',
+      'ม.5/1', 'ม.5/2', 'ม.5/3',
+      'ม.6/1', 'ม.6/2', 'ม.6/3'
+    ];
 
     const DEFAULT_CLASSROOMS = [
       { id: 'cr_1', name: 'ห้องเรียน ม.1/1', note: 'อาคาร 1' },
@@ -1666,26 +1692,27 @@
         if (prev && appState.schedule.some(s => String(s.id) === String(prev))) sel.value = prev;
       });
 
-      const crNames = (appState.classrooms || []).map(c => c.name);
-      document.querySelectorAll('.cleanroom-select').forEach(sel => {
-        const prev = sel.value;
-        sel.innerHTML = crNames.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('');
-        if (prev && crNames.includes(prev)) sel.value = prev;
-      });
-
+      const sortedRooms = getSortedRoomsList();
       const filterRoomSel = document.getElementById('cr-filter-room');
       if (filterRoomSel) {
         const prevF = filterRoomSel.value;
-        filterRoomSel.innerHTML = `<option value="ALL">ทุกห้องเรียน</option>` + crNames.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('');
-        if (prevF && (prevF === 'ALL' || crNames.includes(prevF))) filterRoomSel.value = prevF;
+        filterRoomSel.innerHTML = `<option value="ALL">ทุกห้องเรียน</option>` + sortedRooms.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('');
+        if (prevF && (prevF === 'ALL' || sortedRooms.includes(prevF))) filterRoomSel.value = prevF;
       }
 
       const filterGradeSel = document.getElementById('cr-filter-grade');
       if (filterGradeSel) {
         const prevG = filterGradeSel.value;
-        const grades = [...new Set((appState.cleanroomLogs || []).map(l => l.studentClass).filter(Boolean))].sort();
-        filterGradeSel.innerHTML = `<option value="ALL">ทุกระดับชั้นนักเรียน</option>` + grades.map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
-        if (prevG && (prevG === 'ALL' || grades.includes(prevG))) filterGradeSel.value = prevG;
+        filterGradeSel.innerHTML = `
+          <option value="ALL">ทุกระดับชั้น (ม.1 – ม.6)</option>
+          <option value="1">ระดับชั้น ม.1</option>
+          <option value="2">ระดับชั้น ม.2</option>
+          <option value="3">ระดับชั้น ม.3</option>
+          <option value="4">ระดับชั้น ม.4</option>
+          <option value="5">ระดับชั้น ม.5</option>
+          <option value="6">ระดับชั้น ม.6</option>
+        `;
+        if (prevG) filterGradeSel.value = prevG;
       }
     }
 
@@ -1788,8 +1815,155 @@
     }
 
     // =========================================================
-    // CLEANROOM & CLASSROOM USAGE (10 POINTS)
+    // CLEANROOM EVALUATION (ม.1 – ม.6 ห้องเรียนล้วน ไม่มีรายวิชา)
     // =========================================================
+    let selectedCleanroomGrade = 'ALL';
+    let selectedCleanroomName = '';
+
+    function parseRoomGradeAndNum(roomName) {
+      const m = String(roomName || '').match(/ม\.(\d+)\/(\d+)/);
+      if (m) return { grade: Number(m[1]), num: Number(m[2]) };
+      return { grade: 99, num: 999 };
+    }
+
+    function getSortedRoomsList() {
+      return [...(appState.rooms || [])].sort((a, b) => {
+        const pa = parseRoomGradeAndNum(a);
+        const pb = parseRoomGradeAndNum(b);
+        if (pa.grade !== pb.grade) return pa.grade - pb.grade;
+        if (pa.num !== pb.num) return pa.num - pb.num;
+        return String(a).localeCompare(String(b), 'th');
+      });
+    }
+
+    window.selectCleanroomGrade = function (grade, btnEl) {
+      selectedCleanroomGrade = String(grade);
+      document.querySelectorAll('.cr-pill').forEach(btn => {
+        btn.className = 'cr-pill rounded-full bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 px-3 py-1 text-xs font-semibold';
+      });
+      if (btnEl) {
+        btnEl.className = 'cr-pill rounded-full bg-emerald-600 text-white px-3 py-1 text-xs font-bold';
+      }
+      renderCleanroomRoomCards();
+    };
+
+    window.selectCleanroomTarget = function (roomName) {
+      selectedCleanroomName = roomName;
+      const hiddenInput = document.getElementById('cr-eval-room');
+      if (hiddenInput) hiddenInput.value = roomName;
+      const titleEl = document.getElementById('cr-selected-room-title');
+      if (titleEl) titleEl.textContent = roomName;
+
+      const roster = (appState.rostersByRoom && appState.rostersByRoom[roomName]) || [];
+      const infoEl = document.getElementById('cr-selected-room-roster-info');
+      if (infoEl) {
+        infoEl.textContent = roster.length > 0
+          ? `รายชื่อนักเรียนในห้อง ${roomName}: ${roster.length} คน`
+          : `ห้อง ${roomName}: ยังไม่มีรายชื่อนักเรียน (สามารถเพิ่มได้ที่เมนู "ห้องเรียน & รายชื่อ")`;
+      }
+
+      // Pre-fill existing evaluation for selected date & room if available
+      const dateStr = document.getElementById('cr-eval-date')?.value || getTodayDateStr();
+      const existing = (appState.cleanroomLogs || []).find(l => l.date === dateStr && (l.room === roomName || l.studentClass === roomName));
+      if (existing && Array.isArray(existing.criteria)) {
+        const map = {};
+        existing.criteria.forEach(c => { map[c.key] = Boolean(c.checked); });
+        ['cleaning', 'trash', 'chairs', 'dutyboard', 'board', 'power'].forEach(k => {
+          const el = document.getElementById(`crit-${k}`);
+          if (el && typeof map[k] === 'boolean') el.checked = map[k];
+        });
+        if (document.getElementById('cr-eval-inspector')) document.getElementById('cr-eval-inspector').value = existing.inspector || '';
+        if (document.getElementById('cr-eval-remark')) document.getElementById('cr-eval-remark').value = existing.remark || '';
+      } else {
+        ['cleaning', 'trash', 'chairs', 'dutyboard', 'board', 'power'].forEach(k => {
+          const el = document.getElementById(`crit-${k}`);
+          if (el) el.checked = true;
+        });
+        if (document.getElementById('cr-eval-remark')) document.getElementById('cr-eval-remark').value = '';
+      }
+      window.recalcCleanroomScore();
+      renderCleanroomRoomCards();
+    };
+
+    function renderCleanroomRoomCards() {
+      const grid = document.getElementById('cr-room-cards-grid');
+      if (!grid) return;
+      const dateStr = document.getElementById('cr-eval-date')?.value || getTodayDateStr();
+      const sortedRooms = getSortedRoomsList();
+
+      if (!selectedCleanroomName || !sortedRooms.includes(selectedCleanroomName)) {
+        selectedCleanroomName = sortedRooms[0] || 'ม.1/1';
+      }
+
+      const filtered = sortedRooms.filter(r => {
+        if (selectedCleanroomGrade === 'ALL') return true;
+        return String(parseRoomGradeAndNum(r).grade) === selectedCleanroomGrade;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-4">ยังไม่มีห้องเรียนในระดับชั้นนี้ กด "+ เพิ่มห้อง" ด้านบนได้เลย</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(roomName => {
+        const log = (appState.cleanroomLogs || []).find(l => l.date === dateStr && (l.room === roomName || l.studentClass === roomName));
+        const isSelected = roomName === selectedCleanroomName;
+        const stCount = (appState.rostersByRoom[roomName] || []).length;
+        const scoreBadge = log
+          ? `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[11px] font-bold">${log.score}/10</span>`
+          : `<span class="rounded-full bg-slate-100 text-slate-500 px-2 py-0.5 text-[10px] font-semibold">รอตรวจ</span>`;
+
+        return `
+          <div onclick="selectCleanroomTarget('${escapeAttr(roomName)}')" class="cursor-pointer rounded-xl border p-3 transition ${isSelected ? 'bg-emerald-50 border-emerald-600 ring-2 ring-emerald-200' : 'bg-white border-slate-200 hover:border-emerald-400'}">
+            <div class="flex items-center justify-between gap-1">
+              <strong class="text-sm font-bold text-slate-900">${escapeHtml(roomName)}</strong>
+              ${scoreBadge}
+            </div>
+            <div class="flex items-center justify-between mt-1.5 text-[11px] text-slate-500">
+              <span>นักเรียน ${stCount} คน</span>
+              <button type="button" onclick="event.stopPropagation(); deleteCleanroomClass('${escapeAttr(roomName)}')" class="text-rose-500 hover:text-rose-700" title="ลบห้อง">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleAddCleanroomClass = function (e) {
+      e.preventDefault();
+      const grade = document.getElementById('cr-add-grade').value;
+      const roomNo = Number(document.getElementById('cr-add-room-no').value);
+      if (!grade || !roomNo || roomNo < 1) return;
+      const roomName = `ม.${grade}/${roomNo}`;
+      if (appState.rooms.includes(roomName)) {
+        showToast(`ห้อง ${roomName} มีอยู่ในระบบแล้ว`, true);
+        window.selectCleanroomTarget(roomName);
+        return;
+      }
+      appState.rooms.push(roomName);
+      if (!appState.rostersByRoom[roomName]) appState.rostersByRoom[roomName] = [];
+      saveAppState();
+      document.getElementById('cr-add-room-no').value = '';
+      refreshAllDropdowns();
+      window.selectCleanroomTarget(roomName);
+      renderCleanroomView();
+      renderHomeStats();
+      showToast(`เพิ่มห้อง ${roomName} เรียบร้อยแล้ว`);
+    };
+
+    window.deleteCleanroomClass = function (roomName) {
+      if (appState.rooms.length <= 1) return showToast('ต้องมีห้องเรียนอย่างน้อย 1 ห้อง', true);
+      if (!confirm(`ยืนยันการลบห้อง ${roomName} ออกจากระบบ?`)) return;
+      appState.rooms = appState.rooms.filter(r => r !== roomName);
+      delete appState.rostersByRoom[roomName];
+      saveAppState();
+      refreshAllDropdowns();
+      renderCleanroomView();
+      renderHomeStats();
+      showToast(`ลบห้อง ${roomName} แล้ว`);
+    };
+
     window.recalcCleanroomScore = function () {
       let total = 0;
       document.querySelectorAll('.cr-crit-chk').forEach(chk => {
@@ -1801,22 +1975,11 @@
     };
 
     function renderCleanroomView() {
-      window.recalcCleanroomScore();
-      const listEl = document.getElementById('cr-rooms-list');
-      if (listEl) {
-        listEl.innerHTML = (appState.classrooms || []).map(cr => `
-          <div class="rounded-xl bg-white border border-slate-200 p-3 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <p class="font-bold text-slate-900 truncate">${escapeHtml(cr.name)}</p>
-              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(cr.note || '-')}</p>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="editManagedClassroom('${escapeAttr(cr.id)}')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-slate-700 font-semibold">แก้ไข</button>
-              <button type="button" onclick="deleteManagedClassroom('${escapeAttr(cr.id)}')" class="rounded-lg bg-rose-50 hover:bg-rose-100 px-2 py-1 text-rose-600 font-semibold">ลบ</button>
-            </div>
-          </div>
-        `).join('');
+      const sortedRooms = getSortedRoomsList();
+      if (!selectedCleanroomName || !sortedRooms.includes(selectedCleanroomName)) {
+        selectedCleanroomName = sortedRooms[0] || 'ม.1/1';
       }
+      window.selectCleanroomTarget(selectedCleanroomName);
       renderCleanroomClassSummary();
       window.renderCleanroomLogs();
     }
@@ -1826,81 +1989,38 @@
       if (!grid) return;
       const stats = {};
       (appState.cleanroomLogs || []).forEach(item => {
-        const cls = item.studentClass || 'ไม่ระบุชั้น';
+        const cls = item.room || item.studentClass || 'ไม่ระบุห้อง';
         if (!stats[cls]) stats[cls] = { count: 0, total: 0 };
         stats[cls].count += 1;
         stats[cls].total += Number(item.score || 0);
       });
-      const keys = Object.keys(stats).sort();
+      const keys = Object.keys(stats).sort((a, b) => {
+        const pa = parseRoomGradeAndNum(a);
+        const pb = parseRoomGradeAndNum(b);
+        if (pa.grade !== pb.grade) return pa.grade - pb.grade;
+        return pa.num - pb.num;
+      });
       if (!keys.length) {
-        grid.innerHTML = `<p class="col-span-full text-xs text-slate-400">ยังไม่มีข้อมูลสรุปตามระดับชั้น</p>`;
+        grid.innerHTML = `<p class="col-span-full text-xs text-slate-400">ยังไม่มีข้อมูลสรุปคะแนนความสะอาด</p>`;
         return;
       }
       grid.innerHTML = keys.map(cls => {
         const avg = (stats[cls].total / stats[cls].count).toFixed(2);
         return `
           <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-xs">
-            <span class="font-bold text-emerald-900 block">${escapeHtml(cls)}</span>
+            <span class="font-bold text-emerald-900 block text-sm">${escapeHtml(cls)}</span>
             <span class="text-slate-700 block mt-0.5">เฉลี่ย <strong>${avg}</strong> / 10 คะแนน</span>
-            <span class="text-[11px] text-slate-500">ใช้ห้อง ${stats[cls].count} ครั้ง</span>
+            <span class="text-[11px] text-slate-500">ตรวจแล้ว ${stats[cls].count} ครั้ง</span>
           </div>
         `;
       }).join('');
     }
 
-    window.handleAddManagedClassroom = function (e) {
-      e.preventDefault();
-      const nameInput = document.getElementById('cr-new-name');
-      const noteInput = document.getElementById('cr-new-note');
-      const name = nameInput.value.trim();
-      const note = noteInput.value.trim();
-      if (!name) return;
-      appState.classrooms.push({
-        id: 'cr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        name,
-        note
-      });
-      saveAppState();
-      nameInput.value = '';
-      noteInput.value = '';
-      refreshAllDropdowns();
-      renderCleanroomView();
-      showToast(`เพิ่มห้องเรียน "${name}" แล้ว`);
-    };
-
-    window.editManagedClassroom = function (id) {
-      const target = (appState.classrooms || []).find(c => String(c.id) === String(id));
-      if (!target) return;
-      const nextName = prompt('แก้ไขชื่อห้องเรียน:', target.name);
-      if (nextName === null) return;
-      const cleanName = nextName.trim();
-      if (!cleanName) return showToast('ชื่อห้องเรียนห้ามว่าง', true);
-      const nextNote = prompt('แก้ไขอาคาร/รายละเอียดเพิ่มเติม:', target.note || '');
-      target.name = cleanName;
-      if (nextNote !== null) target.note = nextNote.trim();
-      saveAppState();
-      refreshAllDropdowns();
-      renderCleanroomView();
-      showToast('อัปเดตข้อมูลห้องเรียนแล้ว');
-    };
-
-    window.deleteManagedClassroom = function (id) {
-      if ((appState.classrooms || []).length <= 1) return showToast('ต้องมีห้องเรียนอย่างน้อย 1 ห้อง', true);
-      if (!confirm('ยืนยันการลบห้องเรียนนี้?')) return;
-      appState.classrooms = appState.classrooms.filter(c => String(c.id) !== String(id));
-      saveAppState();
-      refreshAllDropdowns();
-      renderCleanroomView();
-      showToast('ลบห้องเรียนแล้ว');
-    };
-
     window.handleSaveCleanroomEval = function (e) {
       e.preventDefault();
-      const roomName = document.getElementById('cr-eval-room').value;
-      const studentClass = document.getElementById('cr-eval-student-class').value.trim();
-      const subjectName = document.getElementById('cr-eval-subject').value.trim();
-      const periodText = document.getElementById('cr-eval-period').value.trim();
+      const roomName = document.getElementById('cr-eval-room').value || selectedCleanroomName;
       const dateStr = document.getElementById('cr-eval-date').value || getTodayDateStr();
+      const inspector = document.getElementById('cr-eval-inspector')?.value.trim() || '';
       const remark = document.getElementById('cr-eval-remark').value.trim();
 
       const criteria = [
@@ -1913,59 +2033,72 @@
       ];
       const totalScore = criteria.reduce((sum, item) => sum + (item.checked ? item.pts : 0), 0);
 
-      appState.cleanroomLogs.unshift({
-        id: 'crlog_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      // Update if already evaluated on the same date & room, otherwise insert new
+      const existingIdx = (appState.cleanroomLogs || []).findIndex(l => l.date === dateStr && (l.room === roomName || l.studentClass === roomName));
+      const recordObj = {
+        id: existingIdx >= 0 ? appState.cleanroomLogs[existingIdx].id : ('crlog_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
         date: dateStr,
         time: getCurrentTimeStr(),
         room: roomName,
-        studentClass,
-        subject: subjectName,
-        period: periodText,
+        studentClass: roomName,
         score: totalScore,
+        inspector,
         remark,
         criteria
-      });
+      };
+
+      if (existingIdx >= 0) {
+        appState.cleanroomLogs[existingIdx] = recordObj;
+      } else {
+        appState.cleanroomLogs.unshift(recordObj);
+      }
 
       saveAppState();
       refreshAllDropdowns();
       updateHeroStats();
-      document.getElementById('cr-eval-remark').value = '';
+      renderCleanroomRoomCards();
       renderCleanroomClassSummary();
       window.renderCleanroomLogs();
-      showToast(`บันทึกการใช้ห้อง ${roomName} • คะแนนสะอาด ${totalScore}/10`);
+      showToast(`บันทึกคะแนนความสะอาดห้อง ${roomName} (${totalScore}/10) แล้ว`);
     };
 
     window.renderCleanroomLogs = function () {
       const tbody = document.getElementById('cr-logs-tbody');
       if (!tbody) return;
-      const filterRoom = document.getElementById('cr-filter-room')?.value || 'ALL';
       const filterGrade = document.getElementById('cr-filter-grade')?.value || 'ALL';
+      const filterRoom = document.getElementById('cr-filter-room')?.value || 'ALL';
+
       const rows = (appState.cleanroomLogs || []).filter(item => {
-        const okRoom = filterRoom === 'ALL' || item.room === filterRoom;
-        const okGrade = filterGrade === 'ALL' || item.studentClass === filterGrade;
+        const rName = item.room || item.studentClass || '';
+        const okRoom = filterRoom === 'ALL' || rName === filterRoom;
+        const okGrade = filterGrade === 'ALL' || String(parseRoomGradeAndNum(rName).grade) === filterGrade;
         return okRoom && okGrade;
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">ยังไม่มีบันทึกการใช้ห้องและการประเมินความสะอาด</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีบันทึกผลการประเมินความสะอาด</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(item => {
+        const rName = item.room || item.studentClass || '-';
         const doneLabels = (item.criteria || []).filter(c => c.checked).map(c => `${c.label} (${c.pts})`);
         const badgeCls = item.score >= 8
           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
           : item.score >= 5
             ? 'bg-amber-50 text-amber-700 border-amber-200'
             : 'bg-rose-50 text-rose-700 border-rose-200';
+        const noteParts = [
+          item.inspector ? `ผู้ตรวจ: ${item.inspector}` : '',
+          item.remark ? `หมายเหตุ: ${item.remark}` : ''
+        ].filter(Boolean);
+
         return `
           <tr class="hover:bg-slate-50/70">
             <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(item.date)}<br><span class="text-[10px] text-slate-400">${escapeHtml(item.time || '')}</span></td>
-            <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.room)}</td>
-            <td class="py-2.5 px-3 font-semibold text-red-700 whitespace-nowrap">${escapeHtml(item.studentClass)}</td>
-            <td class="py-2.5 px-3 text-slate-800">${escapeHtml(item.subject)}</td>
-            <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.period)}</td>
-            <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-xs">${escapeHtml(doneLabels.join(', ') || 'ไม่ได้ติ๊กเกณฑ์')}${item.remark ? `<br><span class="text-slate-400">หมายเหตุ: ${escapeHtml(item.remark)}</span>` : ''}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(rName)}</td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-sm">${escapeHtml(doneLabels.join(', ') || 'ไม่ได้ติ๊กเกณฑ์')}</td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-600">${escapeHtml(noteParts.join(' • ') || '-')}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="rounded-full border px-2.5 py-0.5 text-xs font-bold ${badgeCls}">${item.score}/10</span></td>
             <td class="py-2.5 px-3 text-center"><button type="button" onclick="deleteCleanroomLog('${escapeAttr(item.id)}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded"><i class="fa-solid fa-trash-can"></i></button></td>
           </tr>
@@ -1978,9 +2111,62 @@
       saveAppState();
       refreshAllDropdowns();
       updateHeroStats();
+      renderCleanroomRoomCards();
       renderCleanroomClassSummary();
       window.renderCleanroomLogs();
       showToast('ลบรายการประเมินแล้ว');
+    };
+
+    window.exportCleanroomCSV = function () {
+      const rows = appState.cleanroomLogs || [];
+      let csv = 'วันที่,เวลา,ห้องเรียน,คะแนนรวม(10),รายการที่ผ่านเกณฑ์,ผู้ตรวจ,หมายเหตุ\n';
+      rows.forEach(item => {
+        const rName = item.room || item.studentClass || '';
+        const doneLabels = (item.criteria || []).filter(c => c.checked).map(c => c.label).join(' / ');
+        csv += `"${item.date}","${item.time || ''}","${rName}",${item.score},"${doneLabels.replace(/"/g, '""')}","${(item.inspector || '').replace(/"/g, '""')}","${(item.remark || '').replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `คะแนนห้องเรียนสะอาด_ม1-ม6_${getTodayDateStr()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('ส่งออกไฟล์คะแนนความสะอาด (.csv) แล้ว');
+    };
+
+    window.handleBulkPasteStudentsToRoom = function () {
+      const room = document.getElementById('manage-roster-room-select').value;
+      const textarea = document.getElementById('bulk-paste-students-input');
+      const raw = textarea ? textarea.value : '';
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return showToast('กรุณาวางรายชื่อนักเรียนก่อนกดนำเข้า', true);
+
+      if (!appState.rostersByRoom[room]) appState.rostersByRoom[room] = [];
+      let nextNo = appState.rostersByRoom[room].reduce((max, s) => Math.max(max, Number(s.no) || 0), 0) + 1;
+
+      lines.forEach((line, idx) => {
+        const tokens = line.replace(/^\d+[\.\)\s-]+/, '').trim().split(/\s+/);
+        let stId = '';
+        let stName = '';
+        if (tokens.length >= 2 && /^\d{4,10}$/.test(tokens[0])) {
+          stId = tokens[0];
+          stName = tokens.slice(1).join(' ');
+        } else {
+          stId = `${room.replace(/[^0-9]/g, '')}${String(nextNo).padStart(2, '0')}_${idx + 1}`;
+          stName = line.replace(/^\d+[\.\)\s-]+/, '').trim();
+        }
+        appState.rostersByRoom[room].push({ no: nextNo++, id: stId, name: stName });
+      });
+
+      appState.rostersByRoom[room].sort((a, b) => a.no - b.no);
+      textarea.value = '';
+      saveAppState();
+      window.renderManageRosterList();
+      renderHomeStats();
+      showToast(`นำเข้ารายชื่อเข้าห้อง ${room} จำนวน ${lines.length} คนแล้ว`);
     };
 
     // =========================================================
