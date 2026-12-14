@@ -432,8 +432,8 @@
                   &larr; หน้าหลัก
                 </button>
                 <div>
-                  <h2 class="text-xl font-bold text-slate-900">📚 รายวิชา & ตารางสอนประจำสัปดาห์</h2>
-                  <p class="text-xs text-slate-500">เพิ่ม/ลบรายวิชา จัดรายชื่อเด็กในแต่ละวิชา และกดเปิดเช็กชื่อหรือสร้าง QR รายวิชานั้นได้ทันที</p>
+                  <h2 class="text-xl font-bold text-slate-900">📚 รายวิชา & ตารางสอนประจำสัปดาห์ (Real-Time)</h2>
+                  <p class="text-xs text-slate-500">เพิ่ม/ลบรายวิชาซิงก์ขึ้นคลาวด์ทันที จัดรายชื่อเด็กในแต่ละวิชา และกดเปิดเช็กชื่อหรือสร้าง QR รายวิชานั้นได้ทันที</p>
                 </div>
               </div>
             </div>
@@ -1116,8 +1116,8 @@
       { id: 'subj_4', day: 'วันอังคาร', time: '13.50 - 14.40', subject: 'คอมพิวเตอร์', room: 'ม.1/3' },
       { id: 'subj_5', day: 'วันพุธ', time: '09.20 - 10.10', subject: 'การออกแบบและเทคโนโลยี', room: 'ม.2/2' },
       { id: 'subj_6', day: 'วันพุธ', time: '13.50 - 14.40', subject: 'คอมพิวเตอร์', room: 'ม.1/2' },
-      { id: 'subj_7', day: 'วันพฤหัสบดี', time: '08.30 - 09.20', subject: 'คอมพิวเตอร์', room: 'ม.1/3' },
-      { id: 'subj_8', day: 'วันพฤหัสบดี', time: '09.20 - 10.10', subject: 'คอมพิวเตอร์', room: 'ม.2/1' },
+      { id: 'subj_7', day: 'วันพฤหัสบดี', time: '08:30 - 09:20', subject: 'คอมพิวเตอร์', room: 'ม.1/3' },
+      { id: 'subj_8', day: 'วันพฤหัสบดี', time: '09:20 - 10:10', subject: 'คอมพิวเตอร์', room: 'ม.2/1' },
       { id: 'subj_9', day: 'วันพฤหัสบดี', time: '13.00 - 13.50', subject: 'คอมพิวเตอร์', room: 'ม.2/2' },
       { id: 'subj_10', day: 'วันศุกร์', time: '13.00 - 13.50', subject: 'คอมพิวเตอร์', room: 'ม.3/2' },
       { id: 'subj_11', day: 'วันศุกร์', time: '14.40 - 15.30', subject: 'การออกแบบและเทคโนโลยี', room: 'ม.3/1' }
@@ -1232,6 +1232,7 @@
     };
 
     let appState = loadAppState();
+    let lastKnownScheduleIds = new Set((appState.schedule || []).map(s => String(s.id)));
 
     function ensureSubjectIntegrity() {
       if (!Array.isArray(appState.schedule) || !appState.schedule.length) {
@@ -1285,6 +1286,13 @@
       if (sideEl) sideEl.textContent = isOnline ? `🟢 ${text}` : `🟡 ${text}`;
     }
 
+    function isUserTypingInScheduleForm() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const form = document.querySelector('#view-schedule form');
+      return Boolean(form && form.contains(active) && (active.tagName === 'INPUT' || active.tagName === 'SELECT'));
+    }
+
     function refreshActiveTeacherView() {
       if (isStudentPortalActive) return;
       ensureSubjectIntegrity();
@@ -1292,15 +1300,22 @@
       updateHeroStats();
       if (!document.getElementById('view-home').classList.contains('hidden')) renderHomeStats();
       if (!document.getElementById('view-rooms').classList.contains('hidden')) renderRoomsView();
-      if (!document.getElementById('view-schedule').classList.contains('hidden')) renderScheduleView();
+      if (!document.getElementById('view-schedule').classList.contains('hidden')) {
+        if (!isUserTypingInScheduleForm()) {
+          renderScheduleView();
+        } else {
+          document.getElementById('schedule-list').innerHTML = renderScheduleCardsHtml();
+          window.renderSubjectRosterEditor();
+        }
+      }
       if (!document.getElementById('view-attendance').classList.contains('hidden')) window.renderAttendanceView();
       if (!document.getElementById('view-qrcode').classList.contains('hidden')) { window.generateRoomQRCode(); window.renderQrLiveFeed(); }
       if (!document.getElementById('view-flagpole').classList.contains('hidden')) { window.renderFlagpoleView(); window.generateFlagpoleQRCode(); }
       if (!document.getElementById('view-gamification').classList.contains('hidden')) window.renderGamificationView();
       if (!document.getElementById('view-dashboard').classList.contains('hidden')) renderDashboardView();
-      if (!document.getElementById('view-mood').classList.contains('hidden')) renderMoodLogs();
+      if (!document.getElementById('view-mood').classList.contains('hidden')) { window.populateMoodStudentDropdown(); renderMoodLogs(); }
       if (!document.getElementById('view-alerts').classList.contains('hidden')) renderAlertsView();
-      if (!document.getElementById('view-reports').classList.contains('hidden')) window.renderReportsView();
+      if (!document.getElementById('view-reports').classList.contains('hidden')) { window.populateReportStudentDropdown(); window.renderReportsView(); }
     }
 
     function startFirestoreRealtimeListener() {
@@ -1323,6 +1338,15 @@
                 appState = { ...createDefaultState(), ...remote, syncCode: keepCode };
                 ensureSubjectIntegrity();
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+                const nextIds = new Set((appState.schedule || []).map(s => String(s.id)));
+                if (!isStudentPortalActive && lastKnownScheduleIds.size > 0) {
+                  const added = (appState.schedule || []).filter(s => !lastKnownScheduleIds.has(String(s.id)));
+                  if (added.length > 0) {
+                    showToast(`อัปเดตรายวิชาใหม่ Real-Time: ${added[0].subject} (${added[0].room})`);
+                  }
+                }
+                lastKnownScheduleIds = nextIds;
 
                 if (isStudentPortalActive) {
                   const isFp = studentPortalCtx.portalType === 'flagpole';
@@ -1377,6 +1401,7 @@
             appState = { ...createDefaultState(), ...remote, syncCode: keepCode };
             ensureSubjectIntegrity();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            lastKnownScheduleIds = new Set((appState.schedule || []).map(s => String(s.id)));
           }
         }
         setSyncBadge('ออนไลน์', true);
@@ -1846,11 +1871,10 @@
     };
 
     // =========================================================
-    // MODULE 2: SCHEDULE & SUBJECT ROSTER
+    // MODULE 2: SCHEDULE & SUBJECT ROSTER (REAL-TIME)
     // =========================================================
-    function renderScheduleView() {
-      const listEl = document.getElementById('schedule-list');
-      listEl.innerHTML = appState.schedule.map(sch => {
+    function renderScheduleCardsHtml() {
+      return appState.schedule.map(sch => {
         const cnt = getSubjectRoster(sch.id).length;
         return `
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1873,10 +1897,15 @@
           </div>
         `;
       }).join('');
+    }
+
+    function renderScheduleView() {
+      const listEl = document.getElementById('schedule-list');
+      listEl.innerHTML = renderScheduleCardsHtml();
       window.renderSubjectRosterEditor();
     }
 
-    window.handleAddSchedule = function (e) {
+    window.handleAddSchedule = async function (e) {
       e.preventDefault();
       const day = document.getElementById('sch-day').value;
       const time = document.getElementById('sch-time').value.trim();
@@ -1884,28 +1913,45 @@
       const room = document.getElementById('sch-room').value;
       if (!day || !time || !subject || !room) return;
 
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
       const newId = 'subj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
       appState.schedule.push({ id: newId, day, time, subject, room });
       appState.subjectRosters[newId] = JSON.parse(JSON.stringify(appState.rostersByRoom[room] || []));
-      saveAppState();
+      lastKnownScheduleIds.add(String(newId));
+
+      clearTimeout(cloudSyncTimer);
+      appState.lastUpdatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
 
       document.getElementById('sch-time').value = '';
       document.getElementById('sch-subject').value = '';
       refreshAllDropdowns();
       renderScheduleView();
       renderHomeStats();
-      showToast(`เพิ่มรายวิชา ${subject} (${room}) แล้ว`);
+
+      const ok = await window.syncCloudNow(true);
+      if (submitBtn) submitBtn.disabled = false;
+      showToast(ok ? `เพิ่มรายวิชา ${subject} (${room}) และซิงก์ Real-Time แล้ว` : `เพิ่ม ${subject} แล้ว (รอซิงก์คลาวด์)`, !ok);
     };
 
-    window.deleteScheduleItem = function (id) {
+    window.deleteScheduleItem = async function (id) {
       if (appState.schedule.length <= 1) return showToast('ต้องมีรายวิชาอย่างน้อย 1 วิชา', true);
       if (!confirm('ยืนยันการลบรายวิชา/คาบสอนนี้?')) return;
       appState.schedule = appState.schedule.filter(s => String(s.id) !== String(id));
       delete appState.subjectRosters[id];
-      saveAppState();
+      lastKnownScheduleIds.delete(String(id));
+
+      clearTimeout(cloudSyncTimer);
+      appState.lastUpdatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
       refreshAllDropdowns();
       renderScheduleView();
       renderHomeStats();
+      await window.syncCloudNow(true);
+      showToast('ลบรายวิชาและซิงก์ Real-Time แล้ว');
     };
 
     window.renderSubjectRosterEditor = function () {
@@ -3011,7 +3057,7 @@
 
       document.getElementById('parent-pdf-sheet').innerHTML = `
         <div class="border-b pb-3">
-          <h4 class="text-base font-bold text-slate-900">ใบสรุปผลการเข้าเรียนรายวิชาสำหรับผู้ปกครอง</h4>
+          <h4 class="text-base font-bold text-slate-900">ใบสรุปการเข้าเรียนรายวิชาสำหรับผู้ปกครอง</h4>
           <p class="text-slate-500">รายวิชา: <strong>${escapeHtml(sch ? sch.subject : '')}</strong> • ห้อง: <strong>${escapeHtml(sch ? sch.room : '')}</strong> • เดือน: <strong>${escapeHtml(monthStr)}</strong></p>
         </div>
         <p><strong>นักเรียน:</strong> เลขที่ ${st.no} ${escapeHtml(st.name)} (รหัส ${escapeHtml(st.id)})</p>
