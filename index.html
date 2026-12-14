@@ -481,6 +481,23 @@
               </div>
             </form>
 
+            <!-- จัดอันดับห้องเรียนสะอาด (Leaderboard) -->
+            <div class="rounded-2xl bg-amber-50/50 border border-amber-200 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">🏆 จัดอันดับห้องเรียนสะอาด (เรียงจากคะแนนเฉลี่ยสูงสุด)</h3>
+                  <p class="text-[11px] text-slate-500">จัดลำดับอัตโนมัติจากคะแนนเฉลี่ย (เต็ม 10) และจำนวนครั้งที่ประเมิน</p>
+                </div>
+                <select id="cr-rank-scope" onchange="renderCleanroomClassSummary()" class="rounded-xl bg-white border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800">
+                  <option value="ALL">ทุกห้อง / ทุกวัน</option>
+                  <option value="TODAY">เฉพาะวันที่ตรวจที่เลือก</option>
+                  <option value="JUNIOR">เฉพาะ ม.ต้น (ม.1–ม.3)</option>
+                  <option value="SENIOR">เฉพาะ ม.ปลาย (ม.4–ม.6)</option>
+                </select>
+              </div>
+              <div id="cr-ranking-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+            </div>
+
             <!-- สรุปคะแนนตามห้องเรียน ม.1 - ม.6 (Real-Time) -->
             <div class="space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1298,6 +1315,138 @@
         { no: 14, id: '9989', name: 'เด็กหญิงสุภนิดา ทับธานี' },
         { no: 15, id: '10004', name: 'เด็กหญิงกวินธิดา สีลาไทสง' },
         { no: 16, id: '10061', name: 'เด็กชายปิยะราช อุ่นจรัส' }
+      ],
+      'ม.4/1': [
+        { no: 1, id: '9857', name: 'นายจักรกฤษ' },
+        { no: 2, id: '9859', name: 'นายชลากร' },
+        { no: 3, id: '9860', name: 'นายโชคอนันต์ ภู' },
+        { no: 4, id: '9863', name: 'นายทัตเทพ จำปา' },
+        { no: 5, id: '9868', name: 'นายพีรพัฒน์ พา' },
+        { no: 6, id: '9871', name: 'นายวรัญญู ภูอาบ' },
+        { no: 7, id: '9873', name: 'นายสิทธิโชค สุก' },
+        { no: 8, id: '9879', name: 'นางสาวกันยารัตน์' },
+        { no: 9, id: '9880', name: 'นางสาวจิราภัทร' },
+        { no: 10, id: '9881', name: 'นางสาวชุติกาญจน์' },
+        { no: 11, id: '9882', name: 'นางสาวพรกนก' },
+        { no: 12, id: '9884', name: 'นางสาวพิมชนก' },
+        { no: 13, id: '9885', name: 'นางสาวเพียงใจ ภู' },
+        { no: 14, id: '9886', name: 'นางสาววิราวรรณ' },
+        { no: 15, id: '9887', name: 'นางสาวอภิสรา หัส' },
+        { no: 16, id: '9888', name: 'นางสาวอินทอร วิรัญญูโคตร' },
+        { no: 17, id: '9889', name: 'นายกวินภพ มุดไธ' },
+        { no: 18, id: '9890', name: 'นาจิรัฐเกียรติ' },
+        { no: 19, id: '9904', name: 'นายสุวิทัศ ฤทธิ์' },
+        { no: 20, id: '9907', name: 'นายอัศนัย สิงหา' },
+        { no: 21, id: '9915', name: 'นางสาวศศิรา สุจริต' },
+        { no: 22, id: '9917', name: 'นางสาวอาทิตติยา' },
+        { no: 23, id: '9930', name: 'นางสาวอรนิชา' },
+        { no: 24, id: '10059', name: 'นายธีระวัฒน์ พรชัย' },
+        { no: 25, id: '10136', name: 'นายรัชชานนท์ สนามพล' },
+        { no: 26, id: '10137', name: 'นางสาวณัฐธิกา ภูถาดลาย' },
+        { no: 27, id: '10138', name: 'นายธนากร ภูอุดม' },
+        { no: 28, id: '10146', name: 'นางสาวกิติยา สงมา' },
+        { no: 29, id: '10147', name: 'นางสาวอรอุมา ภูเลียนสี' }
+      ],
+      'ม.4/2': [
+        { no: 1, id: '9811', name: 'นายนนภัทร กินรี' },
+        { no: 2, id: '9766', name: 'นางสาวธนพรรณ ภูสีเขียว' },
+        { no: 3, id: '9821', name: 'นายสนธยา ภูมีนา' },
+        { no: 4, id: '9864', name: 'นายธีรเดช ภูผา' },
+        { no: 5, id: '9867', name: 'นายปรเมศ ภูมีนา' },
+        { no: 6, id: '9876', name: 'นายสุริยา หนอง' },
+        { no: 7, id: '9877', name: 'นายอเนชา พิสุทธิ์' },
+        { no: 8, id: '9894', name: 'นายธันวา มุ' },
+        { no: 9, id: '9896', name: 'นายนนทนัตถ์' },
+        { no: 10, id: '9905', name: 'นายอดิเทพ ภูแย้ม' },
+        { no: 11, id: '9906', name: 'นายอธิชาติ เทพสุริ' },
+        { no: 12, id: '9912', name: 'นางสาวพัชรินทร์' },
+        { no: 13, id: '9914', name: 'นางสาววิยะดา มี' },
+        { no: 14, id: '9928', name: 'นางสาววิชาดา ภู' },
+        { no: 15, id: '10000', name: 'นางสาวศศิธร' },
+        { no: 16, id: '10139', name: 'นายจิราพนธ์ บรรดิษฐดร' },
+        { no: 17, id: '10140', name: 'นายณภัทร โพธินามน' },
+        { no: 18, id: '10141', name: 'นายปริพัฒน์ ภูยิ่ง' },
+        { no: 19, id: '10142', name: 'นายอดิเทพ นันวิลัย' },
+        { no: 20, id: '10143', name: 'นายรวิภาส ภูมีแสง' }
+      ],
+      'ม.5/1': [
+        { no: 1, id: '9753', name: 'นายธีรกานต์ ภูผานิล' },
+        { no: 2, id: '9757', name: 'นายสนธยา โทแก้ว' },
+        { no: 3, id: '9758', name: 'นายสุกฤษฎ์ ทุมวัฒน์' },
+        { no: 4, id: '9761', name: 'นางสาวกรวรรณ ประทุมวัน' },
+        { no: 5, id: '9762', name: 'นางสาวกฤติยาณี หลวงจุมพล' },
+        { no: 6, id: '9763', name: 'นางสาวจุฑารัตน์ พะโนราช' },
+        { no: 7, id: '9764', name: 'นางสาวฐิติมา ภูแถวเว่อ' },
+        { no: 8, id: '9765', name: 'นางสาวทิพวิมล เหนียวกระโทก' },
+        { no: 9, id: '9767', name: 'นางสาวปนัดดา ทาตะวงศ์' },
+        { no: 10, id: '9768', name: 'นางสาวมินตรา ผลอำไพ' },
+        { no: 11, id: '9770', name: 'นางสาววรรณภา ภูพันธ์หงษ์' },
+        { no: 12, id: '9771', name: 'นางสาวศศิธร ยุทธพันธ์' },
+        { no: 13, id: '9774', name: 'นางสาวสุดารัตน์ วิเชียรโชติ' },
+        { no: 14, id: '9790', name: 'นางสาวกัญญาณัฐ งามแสง' },
+        { no: 15, id: '9794', name: 'นางสาวนารีรัตน์ กองทรัพย์' },
+        { no: 16, id: '10052', name: 'นายพาทิศ สุนาอาจ' }
+      ],
+      'ม.5/2': [
+        { no: 1, id: '9778', name: 'นายธนพนธ์ ภูบัวคำ' },
+        { no: 2, id: '9779', name: 'นายธีรเดช ภูโชคชัย' },
+        { no: 3, id: '9780', name: 'นายบุญญาวัฒน์' },
+        { no: 4, id: '9785', name: 'นายศาสตรา เรือง' },
+        { no: 5, id: '9787', name: 'นายสัตยา ช่างอิน' },
+        { no: 6, id: '9793', name: 'นางสาวนภาพร กิ่งแก้ว' },
+        { no: 7, id: '9795', name: 'นางสาวนิพพิชฌน์ ภูกาสอน' },
+        { no: 8, id: '9797', name: 'นางสาวพาขวัญ' },
+        { no: 9, id: '9798', name: 'นางสาวภัครจิรา วรรณสุด' },
+        { no: 10, id: '9800', name: 'นางสาวอริสา ไพรลึก' },
+        { no: 11, id: '9804', name: 'นายชนะพล ภูตองโขย' },
+        { no: 12, id: '9805', name: 'นายฐิติวัฒน์ กองคำ' },
+        { no: 13, id: '9810', name: 'นายธนกฤษ ภูแสนศรี' },
+        { no: 14, id: '9816', name: 'นายรัชชานนท์ คลังจันทร์' },
+        { no: 15, id: '9818', name: 'นายวีรภัทร สาริวัน' },
+        { no: 16, id: '9820', name: 'นายศุภวิชญ์ แสนจ๊ะ' },
+        { no: 17, id: '9824', name: 'นายอนิรุต ภูผาดาว' },
+        { no: 18, id: '9829', name: 'นางสาวชลธิชา' },
+        { no: 19, id: '9831', name: 'นางสาวลลิตา ทับ' },
+        { no: 20, id: '10053', name: 'นายปิยดล ธนสังข์' },
+        { no: 21, id: '10055', name: 'นายธิติสรร จันทร์ท่า' },
+        { no: 22, id: '10056', name: 'นายพลาธิป ภูเด่น' },
+        { no: 23, id: '10057', name: 'นายภานุวัฒน์ คำดวง' }
+      ],
+      'ม.5/3': [
+        { no: 1, id: '9777', name: 'นายณัฐกร ภูทองก้าน' },
+        { no: 2, id: '9782', name: 'นายภรดล ภูกองแข' },
+        { no: 3, id: '9796', name: 'นางสาวพรรธิภา ภู' },
+        { no: 4, id: '9808', name: 'นายณัฐวุฒิ จันทรวิชัย' },
+        { no: 5, id: '9812', name: 'นายนฤดล ศรีชมพู' },
+        { no: 6, id: '9817', name: 'นายวงศกร วงศ์' },
+        { no: 7, id: '9827', name: 'นางสาวกนกวรรณ ญาณพิพัฒน์' },
+        { no: 8, id: '9830', name: 'นางสาวพจมาลย์' },
+        { no: 9, id: '9853', name: 'นายศิวากร ภูผาผุด' },
+        { no: 10, id: '9854', name: 'นายพงษ์กร ภูแท่งแก้ว' }
+      ],
+      'ม.6/1': [
+        { no: 1, id: '9674', name: 'นายกิตติภูมิ ภูชัยแสง' },
+        { no: 2, id: '9677', name: 'นายนิติศาสตร์ บุดดี' },
+        { no: 3, id: '9678', name: 'นายปฐวิกานต์ ทิศเนตร' },
+        { no: 4, id: '9686', name: 'นายอำนาจ ชินอาจ' },
+        { no: 5, id: '9687', name: 'นางสาวจามิกร ภูนาโคก' },
+        { no: 6, id: '9690', name: 'นางสาวปลิตา แสงแก้ว' },
+        { no: 7, id: '9697', name: 'นางสาวสุพรรษา ภูสุจริต' },
+        { no: 8, id: '9706', name: 'นายรัฐภูมิ ชารีรักษ์' },
+        { no: 9, id: '9708', name: 'นายวัสยส เที่ยงกระโทก' },
+        { no: 10, id: '9716', name: 'นางสาวนิลกาญจน์ ไตรยสุทธิ์' },
+        { no: 11, id: '9736', name: 'นางสาวพัชรินทร์ บุญแสนรัญ' },
+        { no: 12, id: '9737', name: 'นางสาวสุจิตรา ภูผิวเขียว' },
+        { no: 13, id: '9738', name: 'นางสาวอัยลัดดา ดีเพชร' },
+        { no: 14, id: '9991', name: 'นายนันทการ ภูสีเงิน' },
+        { no: 15, id: '9574', name: 'นางสาวพรรณพิไล ภูถาดลาย' },
+        { no: 16, id: '10065', name: 'นางสาวกนกอร วงศ์สมศรี' }
+      ],
+      'ม.6/2': [
+        { no: 1, id: '9675', name: 'นายธนบดี จำปาอ่อน' },
+        { no: 2, id: '9700', name: 'นายณัฐกร พันสวัสดิ์' },
+        { no: 3, id: '9722', name: 'นายกิตติพัศ ภูแสนศรี' },
+        { no: 4, id: '9730', name: 'นายเอกชัย ภูถูกแสง' }
       ]
     };
 
@@ -1438,6 +1587,15 @@
       if (!Array.isArray(appState.cleanroomLogs)) {
         appState.cleanroomLogs = [];
       }
+      if (!appState.rostersByRoom || typeof appState.rostersByRoom !== 'object') {
+        appState.rostersByRoom = {};
+      }
+      ['ม.4/1', 'ม.4/2', 'ม.5/1', 'ม.5/2', 'ม.5/3', 'ม.6/1', 'ม.6/2'].forEach(rName => {
+        if (!appState.rooms.includes(rName)) appState.rooms.push(rName);
+        if (!Array.isArray(appState.rostersByRoom[rName]) || appState.rostersByRoom[rName].length === 0) {
+          appState.rostersByRoom[rName] = JSON.parse(JSON.stringify(DEFAULT_ROSTERS[rName] || []));
+        }
+      });
       if (!appState.subjectRosters || typeof appState.subjectRosters !== 'object') {
         appState.subjectRosters = {};
       }
@@ -1980,30 +2138,44 @@
         selectedCleanroomName = sortedRooms[0] || 'ม.1/1';
       }
       window.selectCleanroomTarget(selectedCleanroomName);
-      renderCleanroomClassSummary();
+      window.renderCleanroomClassSummary();
       window.renderCleanroomLogs();
     }
 
-    function renderCleanroomClassSummary() {
+    window.renderCleanroomClassSummary = function () {
       const grid = document.getElementById('cr-class-summary-grid');
+      const rankEl = document.getElementById('cr-ranking-list');
       if (!grid) return;
+
+      const scope = document.getElementById('cr-rank-scope')?.value || 'ALL';
+      const selectedDate = document.getElementById('cr-eval-date')?.value || getTodayDateStr();
+
       const stats = {};
       (appState.cleanroomLogs || []).forEach(item => {
         const cls = item.room || item.studentClass || 'ไม่ระบุห้อง';
+        const gradeNum = parseRoomGradeAndNum(cls).grade;
+        if (scope === 'TODAY' && item.date !== selectedDate) return;
+        if (scope === 'JUNIOR' && !(gradeNum >= 1 && gradeNum <= 3)) return;
+        if (scope === 'SENIOR' && !(gradeNum >= 4 && gradeNum <= 6)) return;
+
         if (!stats[cls]) stats[cls] = { count: 0, total: 0 };
         stats[cls].count += 1;
         stats[cls].total += Number(item.score || 0);
       });
+
       const keys = Object.keys(stats).sort((a, b) => {
         const pa = parseRoomGradeAndNum(a);
         const pb = parseRoomGradeAndNum(b);
         if (pa.grade !== pb.grade) return pa.grade - pb.grade;
         return pa.num - pb.num;
       });
+
       if (!keys.length) {
         grid.innerHTML = `<p class="col-span-full text-xs text-slate-400">ยังไม่มีข้อมูลสรุปคะแนนความสะอาด</p>`;
+        if (rankEl) rankEl.innerHTML = `<p class="col-span-full text-xs text-slate-400">ยังไม่มีข้อมูลสำหรับจัดอันดับในตัวเลือกนี้</p>`;
         return;
       }
+
       grid.innerHTML = keys.map(cls => {
         const avg = (stats[cls].total / stats[cls].count).toFixed(2);
         return `
@@ -2014,7 +2186,49 @@
           </div>
         `;
       }).join('');
-    }
+
+      if (rankEl) {
+        const ranked = keys
+          .map(cls => ({
+            room: cls,
+            count: stats[cls].count,
+            avgNum: stats[cls].total / stats[cls].count,
+            avgStr: (stats[cls].total / stats[cls].count).toFixed(2)
+          }))
+          .sort((a, b) => {
+            if (b.avgNum !== a.avgNum) return b.avgNum - a.avgNum;
+            if (b.count !== a.count) return b.count - a.count;
+            return a.room.localeCompare(b.room, 'th');
+          });
+
+        let currentRank = 0;
+        let prevAvg = null;
+        rankEl.innerHTML = ranked.map((item, idx) => {
+          if (prevAvg === null || Math.abs(item.avgNum - prevAvg) > 1e-9) {
+            currentRank = idx + 1;
+            prevAvg = item.avgNum;
+          }
+          const medal = currentRank === 1 ? '🥇' : currentRank === 2 ? '🥈' : currentRank === 3 ? '🥉' : `#${currentRank}`;
+          const cardCls = currentRank === 1
+            ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-200'
+            : currentRank <= 3
+              ? 'bg-white border-emerald-200'
+              : 'bg-white border-slate-200';
+          return `
+            <div class="rounded-xl border ${cardCls} p-3 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold flex items-center justify-center shrink-0 text-xs">${medal}</span>
+                <div class="truncate">
+                  <strong class="text-sm font-bold text-slate-900 block truncate">อันดับที่ ${currentRank} • ${escapeHtml(item.room)}</strong>
+                  <span class="text-[11px] text-slate-500">ตรวจแล้ว ${item.count} ครั้ง</span>
+                </div>
+              </div>
+              <span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-1 text-xs font-bold shrink-0">${item.avgStr}/10</span>
+            </div>
+          `;
+        }).join('');
+      }
+    };
 
     window.handleSaveCleanroomEval = function (e) {
       e.preventDefault();
@@ -2057,7 +2271,7 @@
       refreshAllDropdowns();
       updateHeroStats();
       renderCleanroomRoomCards();
-      renderCleanroomClassSummary();
+      window.renderCleanroomClassSummary();
       window.renderCleanroomLogs();
       showToast(`บันทึกคะแนนความสะอาดห้อง ${roomName} (${totalScore}/10) แล้ว`);
     };
@@ -2112,7 +2326,7 @@
       refreshAllDropdowns();
       updateHeroStats();
       renderCleanroomRoomCards();
-      renderCleanroomClassSummary();
+      window.renderCleanroomClassSummary();
       window.renderCleanroomLogs();
       showToast('ลบรายการประเมินแล้ว');
     };
@@ -2436,7 +2650,27 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed && Array.isArray(parsed.rooms)) {
-            appState = { ...createDefaultState(), ...parsed };
+            const mergedRooms = Array.from(new Set([...(appState.rooms || []), ...(parsed.rooms || [])]));
+            const mergedRosters = { ...(appState.rostersByRoom || {}) };
+            Object.entries(parsed.rostersByRoom || {}).forEach(([roomKey, list]) => {
+              if (!mergedRooms.includes(roomKey)) mergedRooms.push(roomKey);
+              if (Array.isArray(list) && list.length > 0) {
+                mergedRosters[roomKey] = list;
+              } else if (!mergedRosters[roomKey]) {
+                mergedRosters[roomKey] = [];
+              }
+            });
+            appState = {
+              ...createDefaultState(),
+              ...appState,
+              ...parsed,
+              rooms: mergedRooms,
+              rostersByRoom: mergedRosters,
+              cleanroomLogs: Array.isArray(parsed.cleanroomLogs) && parsed.cleanroomLogs.length ? parsed.cleanroomLogs : (appState.cleanroomLogs || []),
+              schedule: Array.isArray(parsed.schedule) && parsed.schedule.length ? parsed.schedule : (appState.schedule || []),
+              subjectAttendance: Object.keys(parsed.subjectAttendance || {}).length ? parsed.subjectAttendance : (appState.subjectAttendance || {}),
+              flagpoleRecords: Object.keys(parsed.flagpoleRecords || {}).length ? parsed.flagpoleRecords : (appState.flagpoleRecords || {})
+            };
             ensureSubjectIntegrity();
             saveAppState();
             refreshAllDropdowns();
