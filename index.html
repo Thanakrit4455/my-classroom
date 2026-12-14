@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Classroom — ระบบเช็กชื่อและบริหารจัดการห้องเรียนรายวิชา</title>
+  <title>My Classroom — ระบบเช็กชื่อรายวิชา & ประเมินห้องเรียนสะอาด (Real-Time)</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -166,7 +166,7 @@
           </div>
           <div>
             <span class="text-sm sm:text-base font-bold text-slate-900 tracking-tight block leading-none">My Classroom</span>
-            <span class="text-[10px] text-slate-400 hidden sm:block mt-0.5">เช็กชื่อรายวิชา & QR Real-Time</span>
+            <span class="text-[10px] text-slate-400 hidden sm:block mt-0.5">เช็กชื่อรายวิชา & ประเมินห้องเรียนสะอาด</span>
           </div>
         </button>
 
@@ -205,7 +205,7 @@
         id="app-sidebar"
         class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-white border-r border-slate-200/90 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-3 no-print"
       >
-        <nav class="space-y-1 text-xs">
+        <nav class="space-y-1 text-xs overflow-y-auto">
           <p class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">เมนูหลัก</p>
           <button type="button" id="nav-home" onclick="switchView('home')" class="nav-btn nav-item-active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition">
             <i class="fa-solid fa-house w-4 text-center"></i><span>หน้าหลัก</span>
@@ -221,6 +221,9 @@
           </button>
           <button type="button" id="nav-flagpole" onclick="switchView('flagpole')" class="nav-btn nav-item-inactive w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition">
             <i class="fa-solid fa-flag w-4 text-center"></i><span>เช็กชื่อหน้าเสาธง</span>
+          </button>
+          <button type="button" id="nav-cleanroom" onclick="switchView('cleanroom')" class="nav-btn nav-item-inactive w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition">
+            <i class="fa-solid fa-broom w-4 text-center"></i><span>ประเมินห้องเรียนสะอาด</span>
           </button>
 
           <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">ติดตาม & วิเคราะห์</p>
@@ -265,10 +268,10 @@
           <div class="rounded-3xl bg-gradient-to-r from-red-600 via-red-600 to-rose-700 text-white p-6 sm:p-8 shadow-md">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div class="space-y-2 max-w-2xl">
-                <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">ระบบเช็กชื่อรายวิชา & QR Code Real-Time</span>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">เช็กชื่อตามรายวิชา</h1>
+                <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">ระบบเช็กชื่อรายวิชา QR Code & ประเมินห้องเรียนสะอาด Real-Time</span>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">เช็กชื่อตามรายวิชา & ดูแลห้องเรียน</h1>
                 <p class="text-xs sm:text-sm text-red-100 leading-relaxed">
-                  เลือกรายวิชาที่กำลังสอนเพื่อเปิดรายชื่อนักเรียน เช็กชื่อด้วยมือหรือสแกน QR Code (ล็อกเครื่อง + หมดอายุใน 30 นาที) และส่งออกรายงาน Excel / PDF
+                  เลือกรายวิชาเพื่อเช็กชื่อด้วยมือหรือสแกน QR Code (ล็อกเครื่อง + หมดอายุใน 30 นาที) บันทึกการใช้ห้องเรียนและให้คะแนนห้องเรียนสะอาดเต็ม 10 คะแนนแบบ Real-Time
                 </p>
                 <div class="flex flex-wrap gap-2.5 pt-2">
                   <button type="button" onclick="switchView('attendance')" class="rounded-xl bg-white text-red-700 hover:bg-red-50 px-4 py-2 text-xs font-bold shadow-xs transition">
@@ -277,13 +280,13 @@
                   <button type="button" onclick="switchView('qrcode')" class="rounded-xl bg-slate-900/35 hover:bg-slate-900/50 text-white border border-white/25 px-4 py-2 text-xs font-bold transition">
                     <i class="fa-solid fa-qrcode mr-1.5"></i>สร้าง QR Code รายวิชา
                   </button>
-                  <button type="button" onclick="switchView('schedule')" class="rounded-xl bg-slate-900/25 hover:bg-slate-900/40 text-white border border-white/20 px-4 py-2 text-xs font-bold transition">
-                    <i class="fa-solid fa-book-open mr-1.5"></i>จัดการรายวิชา & รายชื่อเด็ก
+                  <button type="button" onclick="switchView('cleanroom')" class="rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 text-xs font-bold shadow-xs transition">
+                    <i class="fa-solid fa-broom mr-1.5"></i>ประเมินห้องเรียนสะอาด (10 คะแนน)
                   </button>
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-3 shrink-0 min-w-[230px]">
+              <div class="grid grid-cols-2 gap-3 shrink-0 min-w-[235px]">
                 <div class="rounded-2xl bg-white/12 backdrop-blur-xs p-3.5">
                   <span class="text-[11px] text-red-100 block">รายวิชาทั้งหมด</span>
                   <strong id="stat-total-subjects" class="text-xl font-bold">0 วิชา</strong>
@@ -297,8 +300,8 @@
                   <strong id="stat-avg-attendance" class="text-xl font-bold">100%</strong>
                 </div>
                 <div class="rounded-2xl bg-white/12 backdrop-blur-xs p-3.5">
-                  <span class="text-[11px] text-red-100 block">แจ้งเตือนขาด/สาย</span>
-                  <strong id="stat-total-alerts" class="text-xl font-bold">0 รายการ</strong>
+                  <span class="text-[11px] text-red-100 block">คะแนนห้องสะอาดเฉลี่ย</span>
+                  <strong id="stat-avg-clean-score" class="text-xl font-bold">- / 10</strong>
                 </div>
               </div>
             </div>
@@ -348,6 +351,163 @@
                 <button type="button" onclick="switchView('schedule')" class="text-xs font-semibold text-red-600 hover:underline">จัดการ</button>
               </div>
               <div id="home-schedule-preview" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- MODULE: CLEANROOM & CLASSROOM USAGE (10 POINTS)         -->
+        <!-- ======================================================= -->
+        <section id="view-cleanroom" class="hidden fade-in space-y-5 no-print">
+          <div class="rounded-2xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="switchView('home')" class="rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 px-3.5 py-2 text-xs font-bold text-red-700">
+                  &larr; หน้าหลัก
+                </button>
+                <div>
+                  <h2 class="text-xl font-bold text-slate-900">🧹 จัดการห้องเรียน & ประเมินห้องเรียนสะอาด (เต็ม 10 คะแนน)</h2>
+                  <p class="text-xs text-slate-500">สร้าง/แก้ไข/ลบห้องเรียน บันทึกการใช้ห้อง (ชั้นนักเรียน วิชา คาบที่) และให้คะแนนความสะอาดแบบ Real-Time</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1. จัดการรายการห้องเรียน (สร้าง / แก้ไข / ลบ) -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+              <h3 class="text-sm font-bold text-slate-900">1. จัดการห้องเรียน (เพิ่ม / แก้ไข / ลบ)</h3>
+              <form onsubmit="handleAddManagedClassroom(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input type="text" id="cr-new-name" required placeholder="ชื่อห้องเรียน เช่น ห้องคอมพิวเตอร์ 1, ห้อง 201..." class="sm:col-span-5 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
+                <input type="text" id="cr-new-note" placeholder="อาคาร/รายละเอียดเพิ่มเติม (ไม่บังคับ)" class="sm:col-span-5 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
+                <button type="submit" class="sm:col-span-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-3 py-2 text-xs font-bold text-white">
+                  + เพิ่มห้องเรียน
+                </button>
+              </form>
+              <div id="cr-rooms-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- 2. ฟอร์มบันทึกการใช้ห้องเรียนและให้คะแนนความสะอาด -->
+            <form onsubmit="handleSaveCleanroomEval(event)" class="rounded-2xl bg-emerald-50/40 border border-emerald-200 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-emerald-950">2. บันทึกการใช้ห้องเรียนและประเมินความสะอาดหลังใช้งาน</h3>
+                <span class="rounded-full bg-emerald-600 text-white px-3.5 py-1 text-xs font-bold">
+                  คะแนนรวม: <span id="cr-live-total-score">10</span> / 10 คะแนน
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">ห้องเรียนที่ใช้งาน</label>
+                  <select id="cr-eval-room" required class="cleanroom-select w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">ชั้นนักเรียนที่มาใช้ห้อง</label>
+                  <input type="text" id="cr-eval-student-class" required placeholder="เช่น ม.1/1, ม.2/2..." class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">รายวิชาที่เรียน</label>
+                  <input type="text" id="cr-eval-subject" required placeholder="เช่น คอมพิวเตอร์..." class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">คาบที่ / ช่วงเวลา</label>
+                  <input type="text" id="cr-eval-period" required placeholder="เช่น คาบ 2 (09:20-10:10)" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">วันที่บันทึก</label>
+                  <input type="date" id="cr-eval-date" required class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" />
+                </div>
+              </div>
+
+              <!-- เกณฑ์คะแนนห้องเรียนสะอาด 10 คะแนน -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <label class="flex items-center justify-between rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs cursor-pointer hover:border-emerald-400">
+                  <span class="flex items-center gap-2 font-medium text-slate-800">
+                    <input type="checkbox" id="crit-cleaning" data-pts="2" checked onchange="recalcCleanroomScore()" class="cr-crit-chk w-4 h-4 accent-emerald-600" />
+                    <span>1. การทำความสะอาดห้องเรียน</span>
+                  </span>
+                  <span class="font-bold text-emerald-700">2 คะแนน</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs cursor-pointer hover:border-emerald-400">
+                  <span class="flex items-center gap-2 font-medium text-slate-800">
+                    <input type="checkbox" id="crit-trash" data-pts="2" checked onchange="recalcCleanroomScore()" class="cr-crit-chk w-4 h-4 accent-emerald-600" />
+                    <span>2. การเทขยะ</span>
+                  </span>
+                  <span class="font-bold text-emerald-700">2 คะแนน</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs cursor-pointer hover:border-emerald-400">
+                  <span class="flex items-center gap-2 font-medium text-slate-800">
+                    <input type="checkbox" id="crit-chairs" data-pts="2" checked onchange="recalcCleanroomScore()" class="cr-crit-chk w-4 h-4 accent-emerald-600" />
+                    <span>3. การยกเก้าอี้</span>
+                  </span>
+                  <span class="font-bold text-emerald-700">2 คะแนน</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs cursor-pointer hover:border-emerald-400">
+                  <span class="flex items-center gap-2 font-medium text-slate-800">
+                    <input type="checkbox" id="crit-dutyboard" data-pts="2" checked onchange="recalcCleanroomScore()" class="cr-crit-chk w-4 h-4 accent-emerald-600" />
+                    <span>4. มีป้ายเวรประจำวันติดในห้องเรียน</span>
+                  </span>
+                  <span class="font-bold text-emerald-700">2 คะแนน</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs cursor-pointer hover:border-emerald-400">
+                  <span class="flex items-center gap-2 font-medium text-slate-800">
+                    <input type="checkbox" id="crit-board" data-pts="1" checked onchange="recalcCleanroomScore()" class="cr-crit-chk w-4 h-4 accent-emerald-600" />
+                    <span>5. การลบกระดาน</span>
+                  </span>
+                  <span class="font-bold text-emerald-700">1 คะแนน</span>
+                </label>
+
+                <label class="flex items-center justify-between rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs cursor-pointer hover:border-emerald-400">
+                  <span class="flex items-center gap-2 font-medium text-slate-800">
+                    <input type="checkbox" id="crit-power" data-pts="1" checked onchange="recalcCleanroomScore()" class="cr-crit-chk w-4 h-4 accent-emerald-600" />
+                    <span>6. การปิดไฟ/พัดลม</span>
+                  </span>
+                  <span class="font-bold text-emerald-700">1 คะแนน</span>
+                </label>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input type="text" id="cr-eval-remark" placeholder="หมายเหตุเพิ่มเติม (เช่น สภาพห้องเรียบร้อย / ลืมปิดพัดลมด้านหลัง)..." class="flex-1 rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs text-slate-800" />
+                <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shrink-0">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกการใช้ห้องและคะแนน
+                </button>
+              </div>
+            </form>
+
+            <!-- 3. สรุปคะแนนตามระดับชั้นนักเรียน (Real-Time) -->
+            <div class="space-y-2.5">
+              <h3 class="text-sm font-bold text-slate-900">3. สรุปคะแนนเฉลี่ยตามระดับชั้นนักเรียน (Real-Time)</h3>
+              <div id="cr-class-summary-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+            </div>
+
+            <!-- 4. ตารางประวัติการใช้ห้องเรียนและคะแนนความสะอาด (Real-Time) -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900">4. ประวัติการใช้ห้องและผลการประเมินความสะอาด (Real-Time)</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="cr-filter-room" onchange="renderCleanroomLogs()" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+                  <select id="cr-filter-grade" onchange="renderCleanroomLogs()" class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+                </div>
+              </div>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3">วันที่ / เวลา</th>
+                      <th class="py-2.5 px-3">ห้องเรียน</th>
+                      <th class="py-2.5 px-3">ชั้นนักเรียน</th>
+                      <th class="py-2.5 px-3">รายวิชา</th>
+                      <th class="py-2.5 px-3">คาบที่</th>
+                      <th class="py-2.5 px-3">รายการที่ผ่านเกณฑ์</th>
+                      <th class="py-2.5 px-3 text-center">คะแนน</th>
+                      <th class="py-2.5 px-3 text-center">ลบ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cr-logs-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -933,6 +1093,12 @@
 
     const DEFAULT_ROOMS = ['ม.1/1', 'ม.1/2', 'ม.1/3', 'ม.2/1', 'ม.2/2', 'ม.3/1', 'ม.3/2'];
 
+    const DEFAULT_CLASSROOMS = [
+      { id: 'cr_1', name: 'ห้องเรียน ม.1/1', note: 'อาคาร 1' },
+      { id: 'cr_2', name: 'ห้องคอมพิวเตอร์ 1', note: 'อาคาร ICT' },
+      { id: 'cr_3', name: 'ห้องเรียน ม.2/1', note: 'อาคาร 1' }
+    ];
+
     const DEFAULT_ROSTERS = {
       'ม.1/1': [
         { no: 1, id: '10066', name: 'เด็กชายเกียรติคุณ สำลี' },
@@ -1196,6 +1362,8 @@
         syncCode: DEFAULT_SYNC_CODE,
         lastUpdatedAt: Date.now(),
         rooms: [...DEFAULT_ROOMS],
+        classrooms: JSON.parse(JSON.stringify(DEFAULT_CLASSROOMS)),
+        cleanroomLogs: [],
         rostersByRoom,
         schedule,
         subjectRosters: buildSubjectRostersFromRooms(schedule, rostersByRoom),
@@ -1237,6 +1405,12 @@
     function ensureSubjectIntegrity() {
       if (!Array.isArray(appState.schedule) || !appState.schedule.length) {
         appState.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+      }
+      if (!Array.isArray(appState.classrooms) || !appState.classrooms.length) {
+        appState.classrooms = JSON.parse(JSON.stringify(DEFAULT_CLASSROOMS));
+      }
+      if (!Array.isArray(appState.cleanroomLogs)) {
+        appState.cleanroomLogs = [];
       }
       if (!appState.subjectRosters || typeof appState.subjectRosters !== 'object') {
         appState.subjectRosters = {};
@@ -1299,6 +1473,7 @@
       refreshAllDropdowns();
       updateHeroStats();
       if (!document.getElementById('view-home').classList.contains('hidden')) renderHomeStats();
+      if (!document.getElementById('view-cleanroom').classList.contains('hidden')) renderCleanroomView();
       if (!document.getElementById('view-rooms').classList.contains('hidden')) renderRoomsView();
       if (!document.getElementById('view-schedule').classList.contains('hidden')) {
         if (!isUserTypingInScheduleForm()) {
@@ -1467,6 +1642,7 @@
       document.getElementById('fp-date-input').value = today;
       document.getElementById('fp-cutoff-time').value = appState.flagpoleCutoffTime || '08:00';
       document.getElementById('rep-month-input').value = monthStr;
+      document.getElementById('cr-eval-date').value = today;
 
       refreshAllDropdowns();
       updateHeroStats();
@@ -1489,6 +1665,28 @@
         sel.innerHTML = subjOpts;
         if (prev && appState.schedule.some(s => String(s.id) === String(prev))) sel.value = prev;
       });
+
+      const crNames = (appState.classrooms || []).map(c => c.name);
+      document.querySelectorAll('.cleanroom-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = crNames.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('');
+        if (prev && crNames.includes(prev)) sel.value = prev;
+      });
+
+      const filterRoomSel = document.getElementById('cr-filter-room');
+      if (filterRoomSel) {
+        const prevF = filterRoomSel.value;
+        filterRoomSel.innerHTML = `<option value="ALL">ทุกห้องเรียน</option>` + crNames.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('');
+        if (prevF && (prevF === 'ALL' || crNames.includes(prevF))) filterRoomSel.value = prevF;
+      }
+
+      const filterGradeSel = document.getElementById('cr-filter-grade');
+      if (filterGradeSel) {
+        const prevG = filterGradeSel.value;
+        const grades = [...new Set((appState.cleanroomLogs || []).map(l => l.studentClass).filter(Boolean))].sort();
+        filterGradeSel.innerHTML = `<option value="ALL">ทุกระดับชั้นนักเรียน</option>` + grades.map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
+        if (prevG && (prevG === 'ALL' || grades.includes(prevG))) filterGradeSel.value = prevG;
+      }
     }
 
     window.switchView = function (viewName) {
@@ -1502,7 +1700,7 @@
       if (activeNav) activeNav.className = activeNav.className.replace('nav-item-inactive', 'nav-item-active');
 
       const views = [
-        'view-home', 'view-rooms', 'view-schedule', 'view-attendance',
+        'view-home', 'view-cleanroom', 'view-rooms', 'view-schedule', 'view-attendance',
         'view-qrcode', 'view-flagpole', 'view-gamification', 'view-dashboard',
         'view-mood', 'view-alerts', 'view-reports'
       ];
@@ -1513,6 +1711,7 @@
       document.getElementById(`view-${viewName}`)?.classList.remove('hidden');
 
       if (viewName === 'home') renderHomeStats();
+      else if (viewName === 'cleanroom') renderCleanroomView();
       else if (viewName === 'rooms') renderRoomsView();
       else if (viewName === 'schedule') renderScheduleView();
       else if (viewName === 'attendance') window.renderAttendanceView();
@@ -1589,6 +1788,202 @@
     }
 
     // =========================================================
+    // CLEANROOM & CLASSROOM USAGE (10 POINTS)
+    // =========================================================
+    window.recalcCleanroomScore = function () {
+      let total = 0;
+      document.querySelectorAll('.cr-crit-chk').forEach(chk => {
+        if (chk.checked) total += Number(chk.dataset.pts || 0);
+      });
+      const el = document.getElementById('cr-live-total-score');
+      if (el) el.textContent = String(total);
+      return total;
+    };
+
+    function renderCleanroomView() {
+      window.recalcCleanroomScore();
+      const listEl = document.getElementById('cr-rooms-list');
+      if (listEl) {
+        listEl.innerHTML = (appState.classrooms || []).map(cr => `
+          <div class="rounded-xl bg-white border border-slate-200 p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 truncate">${escapeHtml(cr.name)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(cr.note || '-')}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="editManagedClassroom('${escapeAttr(cr.id)}')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-slate-700 font-semibold">แก้ไข</button>
+              <button type="button" onclick="deleteManagedClassroom('${escapeAttr(cr.id)}')" class="rounded-lg bg-rose-50 hover:bg-rose-100 px-2 py-1 text-rose-600 font-semibold">ลบ</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      renderCleanroomClassSummary();
+      window.renderCleanroomLogs();
+    }
+
+    function renderCleanroomClassSummary() {
+      const grid = document.getElementById('cr-class-summary-grid');
+      if (!grid) return;
+      const stats = {};
+      (appState.cleanroomLogs || []).forEach(item => {
+        const cls = item.studentClass || 'ไม่ระบุชั้น';
+        if (!stats[cls]) stats[cls] = { count: 0, total: 0 };
+        stats[cls].count += 1;
+        stats[cls].total += Number(item.score || 0);
+      });
+      const keys = Object.keys(stats).sort();
+      if (!keys.length) {
+        grid.innerHTML = `<p class="col-span-full text-xs text-slate-400">ยังไม่มีข้อมูลสรุปตามระดับชั้น</p>`;
+        return;
+      }
+      grid.innerHTML = keys.map(cls => {
+        const avg = (stats[cls].total / stats[cls].count).toFixed(2);
+        return `
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-xs">
+            <span class="font-bold text-emerald-900 block">${escapeHtml(cls)}</span>
+            <span class="text-slate-700 block mt-0.5">เฉลี่ย <strong>${avg}</strong> / 10 คะแนน</span>
+            <span class="text-[11px] text-slate-500">ใช้ห้อง ${stats[cls].count} ครั้ง</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleAddManagedClassroom = function (e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('cr-new-name');
+      const noteInput = document.getElementById('cr-new-note');
+      const name = nameInput.value.trim();
+      const note = noteInput.value.trim();
+      if (!name) return;
+      appState.classrooms.push({
+        id: 'cr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name,
+        note
+      });
+      saveAppState();
+      nameInput.value = '';
+      noteInput.value = '';
+      refreshAllDropdowns();
+      renderCleanroomView();
+      showToast(`เพิ่มห้องเรียน "${name}" แล้ว`);
+    };
+
+    window.editManagedClassroom = function (id) {
+      const target = (appState.classrooms || []).find(c => String(c.id) === String(id));
+      if (!target) return;
+      const nextName = prompt('แก้ไขชื่อห้องเรียน:', target.name);
+      if (nextName === null) return;
+      const cleanName = nextName.trim();
+      if (!cleanName) return showToast('ชื่อห้องเรียนห้ามว่าง', true);
+      const nextNote = prompt('แก้ไขอาคาร/รายละเอียดเพิ่มเติม:', target.note || '');
+      target.name = cleanName;
+      if (nextNote !== null) target.note = nextNote.trim();
+      saveAppState();
+      refreshAllDropdowns();
+      renderCleanroomView();
+      showToast('อัปเดตข้อมูลห้องเรียนแล้ว');
+    };
+
+    window.deleteManagedClassroom = function (id) {
+      if ((appState.classrooms || []).length <= 1) return showToast('ต้องมีห้องเรียนอย่างน้อย 1 ห้อง', true);
+      if (!confirm('ยืนยันการลบห้องเรียนนี้?')) return;
+      appState.classrooms = appState.classrooms.filter(c => String(c.id) !== String(id));
+      saveAppState();
+      refreshAllDropdowns();
+      renderCleanroomView();
+      showToast('ลบห้องเรียนแล้ว');
+    };
+
+    window.handleSaveCleanroomEval = function (e) {
+      e.preventDefault();
+      const roomName = document.getElementById('cr-eval-room').value;
+      const studentClass = document.getElementById('cr-eval-student-class').value.trim();
+      const subjectName = document.getElementById('cr-eval-subject').value.trim();
+      const periodText = document.getElementById('cr-eval-period').value.trim();
+      const dateStr = document.getElementById('cr-eval-date').value || getTodayDateStr();
+      const remark = document.getElementById('cr-eval-remark').value.trim();
+
+      const criteria = [
+        { key: 'cleaning', label: 'ทำความสะอาดห้องเรียน', pts: 2, checked: document.getElementById('crit-cleaning').checked },
+        { key: 'trash', label: 'เทขยะ', pts: 2, checked: document.getElementById('crit-trash').checked },
+        { key: 'chairs', label: 'ยกเก้าอี้', pts: 2, checked: document.getElementById('crit-chairs').checked },
+        { key: 'dutyboard', label: 'มีป้ายเวรประจำวันติดในห้องเรียน', pts: 2, checked: document.getElementById('crit-dutyboard').checked },
+        { key: 'board', label: 'ลบกระดาน', pts: 1, checked: document.getElementById('crit-board').checked },
+        { key: 'power', label: 'ปิดไฟ/พัดลม', pts: 1, checked: document.getElementById('crit-power').checked }
+      ];
+      const totalScore = criteria.reduce((sum, item) => sum + (item.checked ? item.pts : 0), 0);
+
+      appState.cleanroomLogs.unshift({
+        id: 'crlog_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        date: dateStr,
+        time: getCurrentTimeStr(),
+        room: roomName,
+        studentClass,
+        subject: subjectName,
+        period: periodText,
+        score: totalScore,
+        remark,
+        criteria
+      });
+
+      saveAppState();
+      refreshAllDropdowns();
+      updateHeroStats();
+      document.getElementById('cr-eval-remark').value = '';
+      renderCleanroomClassSummary();
+      window.renderCleanroomLogs();
+      showToast(`บันทึกการใช้ห้อง ${roomName} • คะแนนสะอาด ${totalScore}/10`);
+    };
+
+    window.renderCleanroomLogs = function () {
+      const tbody = document.getElementById('cr-logs-tbody');
+      if (!tbody) return;
+      const filterRoom = document.getElementById('cr-filter-room')?.value || 'ALL';
+      const filterGrade = document.getElementById('cr-filter-grade')?.value || 'ALL';
+      const rows = (appState.cleanroomLogs || []).filter(item => {
+        const okRoom = filterRoom === 'ALL' || item.room === filterRoom;
+        const okGrade = filterGrade === 'ALL' || item.studentClass === filterGrade;
+        return okRoom && okGrade;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">ยังไม่มีบันทึกการใช้ห้องและการประเมินความสะอาด</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(item => {
+        const doneLabels = (item.criteria || []).filter(c => c.checked).map(c => `${c.label} (${c.pts})`);
+        const badgeCls = item.score >= 8
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : item.score >= 5
+            ? 'bg-amber-50 text-amber-700 border-amber-200'
+            : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(item.date)}<br><span class="text-[10px] text-slate-400">${escapeHtml(item.time || '')}</span></td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.room)}</td>
+            <td class="py-2.5 px-3 font-semibold text-red-700 whitespace-nowrap">${escapeHtml(item.studentClass)}</td>
+            <td class="py-2.5 px-3 text-slate-800">${escapeHtml(item.subject)}</td>
+            <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.period)}</td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-xs">${escapeHtml(doneLabels.join(', ') || 'ไม่ได้ติ๊กเกณฑ์')}${item.remark ? `<br><span class="text-slate-400">หมายเหตุ: ${escapeHtml(item.remark)}</span>` : ''}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="rounded-full border px-2.5 py-0.5 text-xs font-bold ${badgeCls}">${item.score}/10</span></td>
+            <td class="py-2.5 px-3 text-center"><button type="button" onclick="deleteCleanroomLog('${escapeAttr(item.id)}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded"><i class="fa-solid fa-trash-can"></i></button></td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.deleteCleanroomLog = function (logId) {
+      appState.cleanroomLogs = (appState.cleanroomLogs || []).filter(l => String(l.id) !== String(logId));
+      saveAppState();
+      refreshAllDropdowns();
+      updateHeroStats();
+      renderCleanroomClassSummary();
+      window.renderCleanroomLogs();
+      showToast('ลบรายการประเมินแล้ว');
+    };
+
+    // =========================================================
     // ALERTS, HERO & HOME
     // =========================================================
     function getAllAbsenceLateAlerts() {
@@ -1626,7 +2021,6 @@
 
       document.getElementById('stat-total-subjects').textContent = `${appState.schedule.length} วิชา`;
       document.getElementById('stat-total-students').textContent = `${totalStudents} คน`;
-      document.getElementById('stat-total-alerts').textContent = `${alerts.length} รายการ`;
       const sideBadge = document.getElementById('sidebar-alert-badge');
       if (sideBadge) sideBadge.textContent = alerts.length;
 
@@ -1646,6 +2040,17 @@
         });
       });
       document.getElementById('stat-avg-attendance').textContent = `${total > 0 ? Math.round((good / total) * 100) : 100}%`;
+
+      const logs = appState.cleanroomLogs || [];
+      const avgCleanEl = document.getElementById('stat-avg-clean-score');
+      if (avgCleanEl) {
+        if (logs.length > 0) {
+          const avg = (logs.reduce((s, x) => s + Number(x.score || 0), 0) / logs.length).toFixed(1);
+          avgCleanEl.textContent = `${avg} / 10`;
+        } else {
+          avgCleanEl.textContent = '- / 10';
+        }
+      }
 
       const banner = document.getElementById('live-alert-banner');
       if (alerts.length > 0) {
@@ -3008,7 +3413,8 @@
       const keys = Object.keys(appState.subjectAttendance || {}).filter(k => k.startsWith(monthStr) && k.includes(`__${subjectId}__`)).sort();
       const dates = keys.map(k => k.split('__')[0]);
 
-      let csv = `เลขที่,รหัสนักเรียน,ชื่อ-นามสกุล,${dates.join(',')},รวมมา,รวมขาด,รวมสาย,รวมลา\n`;
+      let csv = `เลขที่,รหัสนักเรียน,ชื่อ-นามสกุล,${dates.join(',')},รวมมา,รวมขาด,รวมสาย,รวมลา
+`;
       roster.forEach(st => {
         let p = 0, a = 0, l = 0, lv = 0;
         const vals = dates.map(d => {
@@ -3017,7 +3423,8 @@
           if (code === 'มา') p++; else if (code === 'ขาด') a++; else if (code === 'สาย') l++; else if (code === 'ลา') lv++;
           return code;
         });
-        csv += `${st.no},"${st.id}","${st.name}",${vals.join(',')},${p},${a},${l},${lv}\n`;
+        csv += `${st.no},"${st.id}","${st.name}",${vals.join(',')},${p},${a},${l},${lv}
+`;
       });
 
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
